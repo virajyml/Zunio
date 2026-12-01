@@ -86,15 +86,15 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
   }
 
   return (
-    <div className="fixed top-0 right-0 bottom-[84px] w-96 bg-[#09090B]/98 border-l border-[#27272A] backdrop-blur-2xl z-40 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+    <div className="fixed top-0 right-0 bottom-[72px] w-96 bg-[#09090B]/98 border-l border-[#1F1F23] backdrop-blur-2xl z-40 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
       {/* Header & Tabs */}
-      <div className="p-4 border-b border-[#27272A] flex items-center justify-between">
-        <div className="flex items-center gap-1 bg-[#101010] p-1 rounded-xl border border-[#27272A]">
+      <div className="p-4 border-b border-[#1F1F23] flex items-center justify-between">
+        <div className="flex items-center gap-1 bg-[#121214] p-1 rounded-xl border border-[#27272A]/60">
           <button
             onClick={() => setActiveTab('queue')}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               activeTab === 'queue'
-                ? 'bg-[#0033FF] text-white shadow-sm'
+                ? 'bg-[#27272A] text-white shadow-sm'
                 : 'text-[#8F8F99] hover:text-[#F4F4F5]'
             }`}
           >
@@ -106,12 +106,12 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
             onClick={() => setActiveTab('lyrics')}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               activeTab === 'lyrics'
-                ? 'bg-[#0033FF] text-white shadow-sm'
+                ? 'bg-[#27272A] text-white shadow-sm'
                 : 'text-[#8F8F99] hover:text-[#F4F4F5]'
             }`}
           >
             <Mic2 className="w-3.5 h-3.5" />
-            <span>Synced Lyrics</span>
+            <span>Lyrics</span>
           </button>
         </div>
 
@@ -217,45 +217,63 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
         </div>
       )}
 
-      {/* SYNCED LYRICS TAB */}
+      {/* SYNCED LYRICS TAB (Spotify-style expressive lyrics) */}
       {activeTab === 'lyrics' && (
-        <div
-          ref={lyricsContainerRef}
-          className="flex-1 overflow-y-auto p-6 space-y-4 select-none"
-        >
-          {loadingLyrics ? (
-            <div className="py-20 text-center text-xs text-[#8F8F99] space-y-2">
-              <div className="w-6 h-6 border-2 border-[#0033FF] border-t-transparent rounded-full animate-spin mx-auto" />
-              <span>Fetching lyrics...</span>
-            </div>
-          ) : !lyricsData || (!lyricsData.synced && !lyricsData.plainText) ? (
-            <div className="py-20 text-center text-xs text-[#8F8F99]">
-              <Mic2 className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              No lyrics available for this track.
-            </div>
-          ) : lyricsData.synced ? (
-            lyricsData.lines.map((line, idx) => {
-              const isActive = idx === activeLyricIndex;
-              return (
-                <div
-                  key={idx}
-                  ref={isActive ? activeLineRef : null}
-                  onClick={() => seek(line.timeMs / 1000)}
-                  className={`cursor-pointer transition-all duration-300 py-1.5 font-medium rounded-lg px-2 ${
-                    isActive
-                      ? 'text-[#F4F4F5] text-base font-bold scale-[1.02] bg-[#171717] border-l-2 border-[#0033FF] pl-3'
-                      : 'text-[#8F8F99] hover:text-[#F4F4F5] text-sm'
-                  }`}
-                >
-                  {line.text}
-                </div>
-              );
-            })
-          ) : (
-            <div className="text-[#8F8F99] text-sm whitespace-pre-line leading-relaxed font-sans">
-              {lyricsData.plainText}
-            </div>
+        <div className="relative flex-1 overflow-hidden flex flex-col">
+          {/* Subtle album art ambient tint behind lyrics */}
+          {currentTrack?.artworkUrl && (
+            <div
+              className="absolute inset-0 opacity-20 filter blur-3xl scale-125 pointer-events-none"
+              style={{
+                backgroundImage: `url(${currentTrack.artworkUrl})`,
+                backgroundPosition: 'center',
+                backgroundSize: 'cover',
+              }}
+            />
           )}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/60 via-[#09090B]/40 to-[#09090B]/90 pointer-events-none" />
+
+          <div
+            ref={lyricsContainerRef}
+            className="relative z-10 flex-1 overflow-y-auto px-6 py-8 space-y-5 select-none scrollbar-none"
+          >
+            {loadingLyrics ? (
+              <div className="py-20 text-center text-xs text-[#8F8F99] space-y-2">
+                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                <span>Loading lyrics...</span>
+              </div>
+            ) : !lyricsData || (!lyricsData.synced && !lyricsData.plainText) ? (
+              <div className="py-20 text-center text-xs text-[#8F8F99]">
+                <Mic2 className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                No lyrics available for this track.
+              </div>
+            ) : lyricsData.synced ? (
+              lyricsData.lines.map((line, idx) => {
+                const isActive = idx === activeLyricIndex;
+                const isPast = activeLyricIndex !== -1 && idx < activeLyricIndex;
+                return (
+                  <p
+                    key={idx}
+                    ref={isActive ? activeLineRef : null}
+                    onClick={() => seek(line.timeMs / 1000)}
+                    className={`cursor-pointer transition-all duration-300 font-['Plus_Jakarta_Sans'] tracking-tight leading-snug ${
+                      isActive
+                        ? 'text-white text-2xl font-extrabold opacity-100'
+                        : isPast
+                        ? 'text-white/30 hover:text-white/75 text-lg font-bold'
+                        : 'text-white/55 hover:text-white/90 text-lg font-bold'
+                    }`}
+                  >
+                    {line.text}
+                  </p>
+                );
+              })
+            ) : (
+              <div className="text-white/75 text-lg font-bold whitespace-pre-line leading-relaxed font-['Plus_Jakarta_Sans']">
+                {lyricsData.plainText}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

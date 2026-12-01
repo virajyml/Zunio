@@ -52,7 +52,8 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
   const { likedSongIds, toggleLike } = useAuth();
   const [lyricsData, setLyricsData] = useState<LyricsData | null>(null);
-  const activeLineRef = useRef<HTMLDivElement | null>(null);
+  const [showMobileLyrics, setShowMobileLyrics] = useState(false);
+  const activeLineRef = useRef<HTMLParagraphElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const isLiked = currentTrack ? likedSongIds.has(currentTrack.id) : false;
@@ -110,56 +111,73 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-200">
       {/* Subtle dynamic ambient canvas */}
       <div
-        className="absolute inset-0 opacity-20 filter blur-[100px] scale-125 pointer-events-none transition-all duration-1000"
+        className="absolute inset-0 opacity-25 filter blur-[100px] scale-125 pointer-events-none transition-all duration-1000"
         style={{
           backgroundImage: `url(${currentTrack.artworkUrl})`,
           backgroundPosition: 'center',
           backgroundSize: 'cover',
         }}
       />
-      <div className="absolute inset-0 bg-[#09090B]/80 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#09090B]/75 pointer-events-none" />
 
       {/* Top Bar */}
-      <div className="relative z-10 px-8 py-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="px-2.5 py-1 rounded-full bg-[#101010] border border-[#27272A] text-xs font-mono font-semibold text-[#99FFE4]">
-            {quality.toUpperCase()} HQ
+      <div className="relative z-10 px-6 md:px-8 pt-5 pb-3 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2.5">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-white/70 bg-white/10">
+            {quality.toUpperCase()}
           </span>
-          <span className="text-xs text-[#8F8F99] font-mono">Zunio Fullscreen Stage</span>
+          <span className="text-xs text-[#8F8F99] font-medium truncate max-w-[160px] sm:max-w-none">
+            Now Playing
+          </span>
         </div>
 
-        <button
-          onClick={onClose}
-          className="p-2.5 rounded-full bg-[#101010] hover:bg-[#171717] border border-[#27272A] text-[#8F8F99] hover:text-[#F4F4F5] transition-all"
-          title="Exit Fullscreen (Esc)"
-        >
-          <Minimize2 className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Mobile Lyrics Toggle */}
+          <button
+            onClick={() => setShowMobileLyrics((v) => !v)}
+            className={`md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+              showMobileLyrics
+                ? 'bg-white text-black'
+                : 'bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <Mic2 className="w-3.5 h-3.5" />
+            <span>Lyrics</span>
+          </button>
+
+          <button
+            onClick={onClose}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            title="Exit Fullscreen (Esc)"
+          >
+            <Minimize2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Stage Center */}
-      <div className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-8 grid grid-cols-1 md:grid-cols-2 gap-12 items-center min-h-0 py-6">
-        {/* Left: Artwork & Metadata */}
-        <div className="flex flex-col items-center md:items-start text-center md:text-left">
-          <div className="relative group max-w-[380px] w-full aspect-square rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-[#27272A] mb-6">
+      <div className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center min-h-0 py-2 md:py-6">
+        {/* Left: Artwork & Metadata (hidden on mobile only when Lyrics view is toggled on) */}
+        <div className={`${showMobileLyrics ? 'hidden md:flex' : 'flex'} flex-col items-center md:items-start text-left w-full`}>
+          <div className="relative max-w-[300px] sm:max-w-[340px] md:max-w-[380px] w-full aspect-square rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-white/10 mb-5">
             <img
               src={currentTrack.artworkUrl || '/favicon.svg'}
               alt={currentTrack.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              className="w-full h-full object-cover"
             />
           </div>
 
-          <div className="flex items-center justify-between w-full max-w-[380px]">
+          <div className="flex items-center justify-between w-full max-w-[300px] sm:max-w-[340px] md:max-w-[380px]">
             <div className="min-w-0 pr-4">
-              <h1 className="text-2xl md:text-3xl font-extrabold text-[#F4F4F5] truncate font-['Plus_Jakarta_Sans']">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white truncate font-['Plus_Jakarta_Sans']">
                 {currentTrack.title}
               </h1>
               <p
                 onClick={handleArtistClick}
-                className="text-base text-[#8F8F99] hover:text-[#99FFE4] hover:underline cursor-pointer truncate mt-1"
+                className="text-sm sm:text-base text-white/65 hover:text-white hover:underline cursor-pointer truncate mt-0.5"
                 title={`View ${currentTrack.artist}'s discography`}
               >
                 {currentTrack.artist} — {currentTrack.album}
@@ -167,31 +185,38 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             </div>
             <button
               onClick={() => toggleLike(currentTrack)}
-              className="p-3 text-[#8F8F99] hover:text-rose-500 transition-colors shrink-0"
+              className="p-2 text-white/70 hover:text-rose-500 transition-colors shrink-0"
             >
               <Heart
-                className={`w-7 h-7 ${
-                  isLiked ? 'fill-rose-500 text-rose-500' : 'hover:scale-110'
+                className={`w-6 h-6 ${
+                  isLiked ? 'fill-rose-500 text-rose-500' : ''
                 }`}
               />
             </button>
           </div>
         </div>
 
-        {/* Right: Synced Lyrics */}
-        <div className="h-full max-h-[460px] overflow-y-auto pr-4 space-y-6 scrollbar-none flex flex-col justify-start">
+        {/* Right: Synced Lyrics (Spotify expressive style; on mobile shown only when toggled) */}
+        <div
+          className={`${
+            showMobileLyrics ? 'flex' : 'hidden md:flex'
+          } h-full max-h-[60vh] md:max-h-[460px] overflow-y-auto pr-2 md:pr-4 space-y-5 scrollbar-none flex-col justify-start`}
+        >
           {lyricsData?.synced ? (
             lyricsData.lines.map((line, idx) => {
               const isActive = idx === activeLyricIndex;
+              const isPast = activeLyricIndex !== -1 && idx < activeLyricIndex;
               return (
                 <p
                   key={idx}
                   ref={isActive ? activeLineRef : null}
                   onClick={() => seek(line.timeMs / 1000)}
-                  className={`cursor-pointer transition-all duration-300 font-bold leading-tight ${
+                  className={`cursor-pointer transition-all duration-300 font-['Plus_Jakarta_Sans'] font-extrabold tracking-tight leading-snug ${
                     isActive
-                      ? 'text-[#F4F4F5] text-3xl md:text-4xl scale-100 opacity-100'
-                      : 'text-[#8F8F99] hover:text-[#F4F4F5] text-xl md:text-2xl opacity-40 hover:opacity-80'
+                      ? 'text-white text-2xl sm:text-3xl md:text-4xl opacity-100'
+                      : isPast
+                      ? 'text-white/30 hover:text-white/75 text-lg sm:text-xl md:text-2xl'
+                      : 'text-white/55 hover:text-white/90 text-lg sm:text-xl md:text-2xl'
                   }`}
                 >
                   {line.text}
@@ -199,35 +224,37 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
               );
             })
           ) : lyricsData?.plainText ? (
-            <div className="text-[#8F8F99] text-xl whitespace-pre-line leading-relaxed">
+            <div className="text-white/75 text-lg md:text-xl font-bold whitespace-pre-line leading-relaxed font-['Plus_Jakarta_Sans']">
               {lyricsData.plainText}
             </div>
           ) : (
-            <div className="h-full flex items-center justify-center text-[#8F8F99] text-sm">
-              <Mic2 className="w-8 h-8 mr-3 opacity-30" />
-              <span>Acoustic playback (No lyrics provided)</span>
+            <div className="h-full flex items-center justify-center text-white/50 text-sm">
+              <Mic2 className="w-6 h-6 mr-2.5 opacity-40" />
+              <span>No lyrics available for this track</span>
             </div>
           )}
         </div>
       </div>
 
       {/* Bottom Controls */}
-      <div className="relative z-10 max-w-4xl mx-auto w-full px-8 pb-10">
-        <div className="flex items-center gap-4 mb-6">
-          <span className="text-xs font-mono text-[#8F8F99] w-12 text-right">
+      <div className="relative z-10 max-w-4xl mx-auto w-full px-6 md:px-8 pb-8 pt-2 shrink-0">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="text-xs font-mono tabular-nums text-white/60 w-10 text-right">
             {formatDuration(currentTime)}
           </span>
           <div
             ref={progressBarRef}
             onClick={handleSeek}
-            className="flex-1 h-2 bg-[#27272A] hover:h-2.5 rounded-full cursor-pointer relative group transition-all"
+            className="flex-1 py-2 cursor-pointer group"
           >
-            <div
-              style={{ width: `${progressPercent}%` }}
-              className="h-full bg-[#0033FF] rounded-full"
-            />
+            <div className="w-full h-1.5 bg-white/20 rounded-full">
+              <div
+                style={{ width: `${progressPercent}%` }}
+                className="h-1.5 bg-white rounded-full"
+              />
+            </div>
           </div>
-          <span className="text-xs font-mono text-[#8F8F99] w-12">
+          <span className="text-xs font-mono tabular-nums text-white/60 w-10">
             {formatDuration(duration)}
           </span>
         </div>
@@ -236,36 +263,36 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           <button
             onClick={toggleShuffle}
             className={`p-2 transition-colors ${
-              isShuffled ? 'text-[#99FFE4]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
+              isShuffled ? 'text-[#99FFE4]' : 'text-white/60 hover:text-white'
             }`}
           >
             <Shuffle className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-7 sm:gap-8">
             <button
               onClick={prevTrack}
-              className="p-3 text-zinc-300 hover:text-white transition-transform active:scale-95"
+              className="p-2 text-white/80 hover:text-white transition-transform active:scale-95"
             >
-              <SkipBack className="w-8 h-8 fill-current" />
+              <SkipBack className="w-7 h-7 fill-current" />
             </button>
 
             <button
               onClick={togglePlayPause}
-              className="w-16 h-16 rounded-full bg-[#0033FF] hover:bg-[#1A4BFF] active:scale-95 text-white flex items-center justify-center shadow-[0_0_35px_rgba(0,51,255,0.4)] transition-all"
+              className="w-14 h-14 rounded-full bg-white hover:bg-zinc-200 active:scale-95 text-black flex items-center justify-center shadow-xl transition-all"
             >
               {isPlaying ? (
-                <Pause className="w-8 h-8 fill-white stroke-white" />
+                <Pause className="w-6 h-6 fill-black" />
               ) : (
-                <Play className="w-8 h-8 fill-white stroke-white ml-1" />
+                <Play className="w-6 h-6 fill-black ml-0.5" />
               )}
             </button>
 
             <button
               onClick={nextTrack}
-              className="p-3 text-zinc-300 hover:text-white transition-transform active:scale-95"
+              className="p-2 text-white/80 hover:text-white transition-transform active:scale-95"
             >
-              <SkipForward className="w-8 h-8 fill-current" />
+              <SkipForward className="w-7 h-7 fill-current" />
             </button>
           </div>
 
@@ -273,14 +300,14 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             <button
               onClick={cycleRepeatMode}
               className={`p-2 transition-colors ${
-                repeatMode !== 'off' ? 'text-[#99FFE4]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
+                repeatMode !== 'off' ? 'text-[#99FFE4]' : 'text-white/60 hover:text-white'
               }`}
             >
               {repeatMode === 'one' ? <Repeat1 className="w-5 h-5" /> : <Repeat className="w-5 h-5" />}
             </button>
 
             <div className="hidden sm:flex items-center gap-2">
-              <button onClick={toggleMute} className="text-[#8F8F99] hover:text-[#F4F4F5]">
+              <button onClick={toggleMute} className="text-white/60 hover:text-white">
                 {isMuted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
               </button>
               <input
@@ -290,7 +317,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 step="0.01"
                 value={isMuted ? 0 : volume}
                 onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-24 h-1.5 bg-[#27272A] rounded-full appearance-none accent-[#0033FF]"
+                className="w-24 h-1 bg-white/20 rounded-full appearance-none accent-white cursor-pointer"
               />
             </div>
           </div>

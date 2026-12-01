@@ -39,7 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
   };
 
   return (
-    <aside className="w-60 h-[calc(100vh-84px)] flex flex-col bg-[#09090B] border-r border-[#27272A] select-none shrink-0 z-30">
+    <aside className="w-60 h-[calc(100vh-72px)] flex flex-col bg-[#09090B] border-r border-[#27272A] select-none shrink-0 z-30">
       {/* Brand Header */}
       <div className="p-5 flex items-center justify-between border-b border-[#27272A]/50">
         <div

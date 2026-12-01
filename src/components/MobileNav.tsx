@@ -16,7 +16,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   const { currentTrack, isPlaying, togglePlayPause, nextTrack } = useAudioEngine();
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex flex-col">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex flex-col">
       {/* Floating Mini-Player */}
       {currentTrack && (
         <div
@@ -45,9 +45,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           >
             <button
               onClick={togglePlayPause}
-              className="p-2 rounded-full bg-[#0033FF] text-white shadow-md"
+              className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shadow-md"
             >
-              {isPlaying ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white ml-0.5" />}
+              {isPlaying ? <Pause className="w-3.5 h-3.5 fill-black" /> : <Play className="w-3.5 h-3.5 fill-black ml-0.5" />}
             </button>
             <button
               onClick={nextTrack}
