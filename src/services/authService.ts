@@ -23,6 +23,10 @@ export const authService = {
    * Listen to auth state transitions.
    */
   onAuthStateChanged(callback: (user: User | null) => void) {
+    if (!auth) {
+      callback(null);
+      return () => {};
+    }
     return onAuthStateChanged(auth, (user) => {
       if (user) {
         storage.set('guest_mode', false);
@@ -35,7 +39,7 @@ export const authService = {
    * Returns currently signed-in user
    */
   getCurrentUser(): User | null {
-    return auth.currentUser;
+    return auth ? auth.currentUser : null;
   },
 
   /**
@@ -43,6 +47,7 @@ export const authService = {
    */
   async signInAsGuest(): Promise<User> {
     try {
+      if (!auth) throw new Error('Firebase Auth not configured');
       const cred = await signInAnonymously(auth);
       storage.set('guest_mode', true);
       return cred.user;
@@ -64,6 +69,9 @@ export const authService = {
    * Sign in with Google with automatic guest account linking
    */
   async signInWithGoogle(): Promise<User> {
+    if (!auth) {
+      throw new Error('Firebase credentials are not configured in this deployment.');
+    }
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     const currentUser = auth.currentUser;
@@ -95,7 +103,9 @@ export const authService = {
    */
   async signOut(): Promise<void> {
     storage.remove('guest_mode');
-    await firebaseSignOut(auth);
+    if (auth) {
+      await firebaseSignOut(auth);
+    }
   },
 
   /**

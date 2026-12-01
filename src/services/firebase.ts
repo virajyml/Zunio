@@ -11,13 +11,28 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-let app: FirebaseApp;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId
+);
+
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
+
+if (isFirebaseConfigured) {
+  try {
+    app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (err) {
+    console.warn('[Zunio Firebase] Initialization skipped, using local mode:', err);
+    app = null;
+    auth = null;
+    db = null;
+  }
 } else {
-  app = getApp();
+  console.info('[Zunio Firebase] No env credentials found; running in instant local guest mode.');
 }
 
-export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+export { auth, db };
 export default app;

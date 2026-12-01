@@ -21,7 +21,7 @@ export const dbService = {
    * Sync user profile to Firestore
    */
   async syncUserProfile(profile: UserProfile): Promise<void> {
-    if (!profile.uid || profile.uid.startsWith('local_guest')) return;
+    if (!db || !profile.uid || profile.uid.startsWith('local_guest')) return;
     try {
       const userRef = doc(db, 'users', profile.uid);
       await setDoc(
@@ -45,7 +45,7 @@ export const dbService = {
    */
   async savePreferences(uid: string, prefs: UserPreferences): Promise<void> {
     storage.set('preferences', prefs);
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
     try {
       const userRef = doc(db, 'users', uid);
       await setDoc(userRef, { preferences: prefs }, { merge: true });
@@ -70,7 +70,7 @@ export const dbService = {
     }
     storage.set('liked_songs', localLiked);
 
-    if (!uid || uid.startsWith('local_guest')) return nextState;
+    if (!db || !uid || uid.startsWith('local_guest')) return nextState;
 
     try {
       const songRef = doc(db, 'users', uid, 'likedSongs', track.id);
@@ -104,7 +104,7 @@ export const dbService = {
     const local = Object.values(storage.get<Record<string, Track>>('liked_songs', {}));
     callback(local);
 
-    if (!uid || uid.startsWith('local_guest')) {
+    if (!db || !uid || uid.startsWith('local_guest')) {
       return () => {};
     }
 
@@ -159,7 +159,7 @@ export const dbService = {
     local[playlist.id] = playlist;
     storage.set('playlists', local);
 
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
 
     try {
       const pRef = doc(db, 'users', uid, 'playlists', playlist.id);
@@ -185,7 +185,7 @@ export const dbService = {
     delete local[playlistId];
     storage.set('playlists', local);
 
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
 
     try {
       const pRef = doc(db, 'users', uid, 'playlists', playlistId);
@@ -214,7 +214,7 @@ export const dbService = {
       }
     }
 
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
 
     try {
       const tRef = doc(db, 'users', uid, 'playlists', playlistId, 'tracks', track.id);
@@ -243,7 +243,7 @@ export const dbService = {
       storage.set('playlists', local);
     }
 
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
 
     try {
       const tRef = doc(db, 'users', uid, 'playlists', playlistId, 'tracks', trackId);
@@ -262,7 +262,7 @@ export const dbService = {
     const local = Object.values(storage.get<Record<string, Playlist>>('playlists', {}));
     callback(local);
 
-    if (!uid || uid.startsWith('local_guest')) {
+    if (!db || !uid || uid.startsWith('local_guest')) {
       return () => {};
     }
 
@@ -323,7 +323,7 @@ export const dbService = {
     const updated = [newEntry, ...local.filter((e) => e.track.id !== track.id)].slice(0, 100);
     storage.set('history', updated);
 
-    if (!uid || uid.startsWith('local_guest')) return;
+    if (!db || !uid || uid.startsWith('local_guest')) return;
 
     try {
       const hRef = doc(db, 'users', uid, 'history', entryId);
@@ -349,7 +349,7 @@ export const dbService = {
     const local = storage.get<HistoryEntry[]>('history', []);
     callback(local);
 
-    if (!uid || uid.startsWith('local_guest')) return () => {};
+    if (!db || !uid || uid.startsWith('local_guest')) return () => {};
 
     try {
       const q = query(
@@ -425,7 +425,7 @@ export const dbService = {
       const localPlaylists = storage.get<Record<string, Playlist>>('playlists', {});
       playlists.forEach((p: Playlist) => {
         localPlaylists[p.id] = p;
-        if (uid && !uid.startsWith('local_guest')) {
+        if (db && uid && !uid.startsWith('local_guest')) {
           this.savePlaylist(uid, p);
         }
       });
