@@ -104,12 +104,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const uid = user?.uid || 'local_guest';
       const isCurrentlyLiked = likedSongIds.has(track.id);
       
-      // Optimistic update
+      // Optimistic update for both IDs and track list (0ms UI update without refresh)
       setLikedSongIds((prev) => {
         const next = new Set(prev);
         if (isCurrentlyLiked) next.delete(track.id);
         else next.add(track.id);
         return next;
+      });
+      setLikedSongs((prev) => {
+        if (isCurrentlyLiked) {
+          return prev.filter((t) => t.id !== track.id);
+        }
+        return [{ ...track, addedAt: new Date().toISOString() }, ...prev.filter((t) => t.id !== track.id)];
       });
 
       return await dbService.toggleLikeTrack(uid, track, isCurrentlyLiked);
@@ -131,6 +137,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updatedAt: new Date().toISOString(),
         tracks: [],
       };
+      // Instant state update
+      setPlaylists((prev) => [newPlaylist, ...prev]);
       await dbService.savePlaylist(uid, newPlaylist);
       return newPlaylist;
     },
@@ -140,6 +148,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deletePlaylist = useCallback(
     async (playlistId: string) => {
       const uid = user?.uid || 'local_guest';
+      setPlaylists((prev) => prev.filter((p) => p.id !== playlistId));
       await dbService.deletePlaylist(uid, playlistId);
     },
     [user?.uid]
@@ -148,6 +157,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addTrackToPlaylist = useCallback(
     async (playlistId: string, track: Track) => {
       const uid = user?.uid || 'local_guest';
+      setPlaylists((prev) =>
+        prev.map((pl) => {
+          if (pl.id !== playlistId) return pl;
+          const existing = pl.tracks || [];
+          if (existing.some((t) => t.id === track.id)) return pl;
+          const nextTracks = [...existing, { ...track, addedAt: new Date().toISOString() }];
+          const covers = Array.from(
+            new Set(nextTracks.map((t) => t.artworkUrl).filter(Boolean))
+          ).slice(0, 4) as string[];
+          return {
+            ...pl,
+            tracks: nextTracks,
+            trackCount: nextTracks.length,
+            coverMosaic: covers,
+            updatedAt: new Date().toISOString(),
+          };
+        })
+      );
       await dbService.addTrackToPlaylist(uid, playlistId, track);
     },
     [user?.uid]
@@ -156,6 +183,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const removeTrackFromPlaylist = useCallback(
     async (playlistId: string, trackId: string) => {
       const uid = user?.uid || 'local_guest';
+      setPlaylists((prev) =>
+        prev.map((pl) => {
+          if (pl.id !== playlistId) return pl;
+          const nextTracks = (pl.tracks || []).filter((t) => t.id !== trackId);
+          const covers = Array.from(
+            new Set(nextTracks.map((t) => t.artworkUrl).filter(Boolean))
+          ).slice(0, 4) as string[];
+          return {
+            ...pl,
+            tracks: nextTracks,
+            trackCount: nextTracks.length,
+            coverMosaic: covers,
+            updatedAt: new Date().toISOString(),
+          };
+        })
+      );
       await dbService.removeTrackFromPlaylist(uid, playlistId, trackId);
     },
     [user?.uid]
