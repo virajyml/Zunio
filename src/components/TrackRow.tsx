@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Pause, Heart, MoreHorizontal, Plus, ListPlus, Volume2 } from 'lucide-react';
+import { Play, Pause, Heart, MoreHorizontal, Plus, ListPlus, Volume2, Trash2 } from 'lucide-react';
 import type { Track } from '@/types/music';
 import { useAudioEngine } from '@/context/AudioEngineContext';
 import { useAuth } from '@/context/AuthContext';
@@ -11,6 +11,7 @@ interface TrackRowProps {
   index: number;
   playlistContext?: Track[];
   onSelectArtist?: (artistName: string) => void;
+  onRemoveFromPlaylist?: () => void;
 }
 
 export const TrackRow: React.FC<TrackRowProps> = ({
@@ -18,6 +19,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   index,
   playlistContext,
   onSelectArtist,
+  onRemoveFromPlaylist,
 }) => {
   const { currentTrack, isPlaying, playTrack, togglePlayPause, addToQueue } = useAudioEngine();
   const { likedSongIds, toggleLike, playlists, addTrackToPlaylist } = useAuth();
@@ -66,27 +68,31 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   return (
     <div
       onClick={handleRowClick}
-      className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer transition-all border ${
+      className={`group relative flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors ${
         isCurrent
-          ? 'bg-[#171717] border-[#0033FF]/40 shadow-sm'
-          : 'hover:bg-[#101010] border-transparent'
+          ? 'bg-white/10'
+          : 'hover:bg-white/5'
       }`}
     >
       {/* Index / Volume Icon & Artwork & Title */}
       <div className="flex items-center gap-3.5 min-w-0 flex-1">
         <div className="w-6 flex items-center justify-center shrink-0">
           {isCurrent && isPlaying ? (
-            <Volume2 className="w-4 h-4 text-[#99FFE4] animate-pulse" />
+            <Volume2 className="w-4 h-4 text-[#99FFE4]" />
           ) : (
             <>
               <span
                 className={`text-xs tabular-nums font-mono group-hover:hidden ${
-                  isCurrent ? 'text-[#0033FF] font-bold' : 'text-[#8F8F99]'
+                  isCurrent ? 'text-[#99FFE4] font-bold' : 'text-[#8F8F99]'
                 }`}
               >
                 {index + 1}
               </span>
-              <Play className="w-3.5 h-3.5 hidden group-hover:block fill-[#F4F4F5] text-[#F4F4F5]" />
+              {isCurrent ? (
+                <Play className="w-3.5 h-3.5 hidden group-hover:block fill-[#99FFE4] text-[#99FFE4]" />
+              ) : (
+                <Play className="w-3.5 h-3.5 hidden group-hover:block fill-[#F4F4F5] text-[#F4F4F5]" />
+              )}
             </>
           )}
         </div>
@@ -165,6 +171,20 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                 <ListPlus className="w-3.5 h-3.5 text-[#0033FF]" />
                 <span>Play Next in Queue</span>
               </button>
+
+              {onRemoveFromPlaylist && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowMenu(false);
+                    onRemoveFromPlaylist();
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-rose-400 hover:bg-rose-500/10 text-left"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove from this playlist</span>
+                </button>
+              )}
 
               {playlists.length > 0 && (
                 <>
