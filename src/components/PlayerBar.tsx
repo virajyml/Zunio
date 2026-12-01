@@ -95,24 +95,24 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   };
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 h-[84px] bg-[#09090B]/98 border-t border-[#27272A] backdrop-blur-2xl z-40 px-6 flex items-center justify-between select-none">
+    <footer className="fixed bottom-0 left-0 right-0 h-[84px] bg-[#09090B] border-t border-[#1F1F23] z-40 px-5 flex items-center justify-between select-none">
       {/* LEFT: Track Info */}
-      <div className="flex items-center gap-3.5 w-[30%] min-w-0">
+      <div className="flex items-center gap-3 w-[30%] min-w-0">
         {currentTrack ? (
           <>
             <img
               src={currentTrack.artworkUrl || '/favicon.svg'}
               alt={currentTrack.title}
-              className="w-14 h-14 rounded-lg object-cover shadow-md border border-[#27272A] shrink-0"
+              className="w-13 h-13 rounded-md object-cover shadow-sm shrink-0 bg-[#141416]"
             />
 
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 max-w-[200px]">
               <div className="text-sm font-semibold text-[#F4F4F5] truncate marquee-hover">
                 <span className="marquee-content">{currentTrack.title}</span>
               </div>
               <div
                 onClick={handleArtistClick}
-                className="text-xs text-[#8F8F99] hover:text-[#99FFE4] hover:underline cursor-pointer truncate mt-0.5"
+                className="text-xs text-[#8F8F99] hover:text-[#F4F4F5] hover:underline cursor-pointer truncate mt-0.5"
                 title={`View ${currentTrack.artist}'s songs`}
               >
                 {currentTrack.artist}
@@ -121,22 +121,20 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
 
             <button
               onClick={() => toggleLike(currentTrack)}
-              className="p-2 text-[#8F8F99] hover:text-rose-500 transition-colors shrink-0"
+              className="p-1.5 text-[#8F8F99] hover:text-white transition-colors shrink-0"
               title={isLiked ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
             >
               <Heart
-                className={`w-5 h-5 transition-transform active:scale-125 ${
-                  isLiked ? 'fill-rose-500 text-rose-500' : 'hover:scale-110'
+                className={`w-4 h-4 transition-colors ${
+                  isLiked ? 'fill-rose-500 text-rose-500' : ''
                 }`}
               />
             </button>
           </>
         ) : (
           <div className="flex items-center gap-3 text-xs text-[#8F8F99]">
-            <div className="w-14 h-14 rounded-lg bg-[#101010] border border-[#27272A] flex items-center justify-center">
-              <span className="w-2 h-2 rounded-full bg-[#0033FF] animate-ping" />
-            </div>
-            <span>Select a track to start streaming</span>
+            <div className="w-12 h-12 rounded-md bg-[#121214] border border-[#27272A]/60 flex items-center justify-center" />
+            <span>Select a track to start listening</span>
           </div>
         )}
       </div>
@@ -165,17 +163,17 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             <SkipBack className="w-5 h-5 fill-current" />
           </button>
 
-          {/* Play/Pause Button in Electric Cobalt Blue */}
+          {/* Play/Pause Button (Clean crisp white Spotify/Tidal style) */}
           <button
             onClick={togglePlayPause}
             disabled={!currentTrack}
             title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-            className="w-10 h-10 rounded-full bg-[#0033FF] hover:bg-[#1A4BFF] active:scale-95 text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,51,255,0.4)] transition-all disabled:opacity-30"
+            className="w-9 h-9 rounded-full bg-white hover:bg-zinc-200 active:scale-95 text-black flex items-center justify-center transition-all disabled:opacity-30"
           >
             {isPlaying ? (
-              <Pause className="w-5 h-5 fill-white stroke-white" />
+              <Pause className="w-4 h-4 fill-black" />
             ) : (
-              <Play className="w-5 h-5 fill-white stroke-white ml-0.5" />
+              <Play className="w-4 h-4 fill-black ml-0.5" />
             )}
           </button>
 
@@ -212,12 +210,12 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             onClick={handleSeekClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="relative flex-1 h-1.5 bg-[#27272A] hover:h-2 rounded-full cursor-pointer group transition-all"
+            className="relative flex-1 h-1 bg-[#27272A] rounded-full cursor-pointer group py-1 -my-1 bg-clip-content"
           >
             {hoverTime !== null && (
               <div
                 style={{ left: `${hoverPosition}px` }}
-                className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded bg-[#171717] border border-[#27272A] text-[10px] tabular-nums font-mono text-[#F4F4F5] pointer-events-none shadow-lg z-50"
+                className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded bg-[#18181C] border border-[#27272A] text-[10px] tabular-nums font-mono text-[#F4F4F5] pointer-events-none shadow-lg z-50"
               >
                 {formatDuration(hoverTime)}
               </div>
@@ -225,9 +223,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
 
             <div
               style={{ width: `${progressPercent}%` }}
-              className="h-full bg-[#0033FF] rounded-full relative"
+              className="h-1 bg-white group-hover:bg-[#0033FF] rounded-full relative transition-colors"
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#99FFE4] rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
 
@@ -265,7 +263,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowQualityMenu((prev) => !prev)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#101010] hover:bg-[#171717] border border-[#27272A] text-[11px] font-mono font-bold text-[#99FFE4] transition-colors"
+            className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono font-medium text-[#8F8F99] hover:text-white hover:bg-[#18181C] transition-colors"
             title="Audio Quality Stream Selector"
           >
             <span>{quality === '320k' ? '320k' : quality === '160k' ? '160k' : '96k'}</span>
@@ -313,7 +311,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             step="0.01"
             value={isMuted ? 0 : volume}
             onChange={(e) => setVolume(parseFloat(e.target.value))}
-            className="w-20 h-1 bg-[#27272A] rounded-full appearance-none accent-[#0033FF] cursor-pointer"
+            className="w-20 h-1 bg-[#27272A] rounded-full appearance-none accent-white cursor-pointer"
           />
         </div>
 
