@@ -54,7 +54,14 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
   const allTimeShelf = shelves.find((s) => s.id === 'all-time-favorites');
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-7 md:space-y-10 animate-in fade-in duration-200">
+    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-7 md:space-y-9 animate-in fade-in duration-200">
+      {/* Apple Music Style Page Header */}
+      <div className="border-b border-white/[0.08] pb-3.5">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white font-['Plus_Jakarta_Sans']">
+          Home
+        </h1>
+      </div>
+
       {/* Editorial Split Hero Banner (Matching User Reference Image) */}
       <HeroCampaignCard
         featuredTrack={featuredTrack}

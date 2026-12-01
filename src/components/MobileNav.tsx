@@ -62,38 +62,38 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10">
             <div
               style={{ width: `${progressPct}%` }}
-              className="h-full bg-white transition-all duration-200"
+              className="h-full bg-[#FA243C] transition-all duration-200"
             />
           </div>
         </div>
       )}
 
       {/* Bottom Tabs */}
-      <nav className="h-14 pb-[env(safe-area-inset-bottom)] bg-[#09090B]/90 border-t border-white/10 flex items-center justify-around px-4 backdrop-blur-2xl">
+      <nav className="h-14 pb-[env(safe-area-inset-bottom)] bg-[#141416]/85 border-t border-white/[0.08] flex items-center justify-around px-4 backdrop-blur-2xl">
         <button
           onClick={() => onSelectTab('home')}
           className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
-            currentTab === 'home' ? 'text-white font-semibold' : 'text-[#8F8F99]'
+            currentTab === 'home' ? 'text-[#FA243C] font-semibold' : 'text-[#8E8E93]'
           }`}
         >
           <Home className="w-5 h-5" />
-          <span>Discover</span>
+          <span>Home</span>
         </button>
 
         <button
           onClick={() => onSelectTab('search')}
           className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
-            currentTab === 'search' ? 'text-white font-semibold' : 'text-[#8F8F99]'
+            currentTab === 'search' ? 'text-[#FA243C] font-semibold' : 'text-[#8E8E93]'
           }`}
         >
           <Search className="w-5 h-5" />
-          <span>Search</span>
+          <span>Browse</span>
         </button>
 
         <button
           onClick={() => onSelectTab('library')}
           className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
-            currentTab === 'library' ? 'text-white font-semibold' : 'text-[#8F8F99]'
+            currentTab === 'library' ? 'text-[#FA243C] font-semibold' : 'text-[#8E8E93]'
           }`}
         >
           <Library className="w-5 h-5" />
@@ -102,8 +102,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
         <button
           onClick={() => onSelectTab('liked')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
-            currentTab === 'liked' ? 'text-[#99FFE4] font-bold' : 'text-[#8F8F99]'
+          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
+            currentTab === 'liked' ? 'text-[#FA243C] font-semibold' : 'text-[#8E8E93]'
           }`}
         >
           <Heart className="w-5 h-5" />
