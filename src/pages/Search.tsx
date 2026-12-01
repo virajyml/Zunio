@@ -39,14 +39,14 @@ const BROWSE_CATEGORIES: BrowseCategory[] = [
 ];
 
 const POPULAR_ARTISTS = [
-  { name: 'The Weeknd', image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Ariana Grande', image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Drake', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Kendrick Lamar', image: 'https://images.unsplash.com/photo-1520523839898-507127027584?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Billie Eilish', image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Travis Scott', image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Post Malone', image: 'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=300&auto=format&fit=crop&q=80' },
-  { name: 'Eminem', image: 'https://images.unsplash.com/photo-1445985543470-41fba5c3144a?w=300&auto=format&fit=crop&q=80' },
+  { name: 'The Weeknd', image: 'https://c.saavncdn.com/artists/The_Weeknd_002_20241003071400_500x500.jpg' },
+  { name: 'Ariana Grande', image: 'https://c.saavncdn.com/artists/Ariana_Grande_007_20260616180049_500x500.jpg' },
+  { name: 'Drake', image: 'https://c.saavncdn.com/artists/Drake_006_20260520062317_500x500.jpg' },
+  { name: 'Kendrick Lamar', image: 'https://c.saavncdn.com/artists/Kendrick_Lamar_500x500.jpg' },
+  { name: 'Billie Eilish', image: 'https://c.saavncdn.com/artists/Billie_Eilish_20190211151539_500x500.jpg' },
+  { name: 'Travis Scott', image: 'https://c.saavncdn.com/artists/Travis_Scott_20190823072138_500x500.jpg' },
+  { name: 'Post Malone', image: 'https://c.saavncdn.com/artists/Post_Malone_004_20190911070147_500x500.jpg' },
+  { name: 'Eminem', image: 'https://c.saavncdn.com/artists/Eminem_003_20240403152835_500x500.jpg' },
 ];
 
 export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtist }) => {
