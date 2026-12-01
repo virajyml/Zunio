@@ -217,13 +217,13 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
         </div>
       )}
 
-      {/* SYNCED LYRICS TAB (Spotify-style expressive lyrics) */}
+      {/* SYNCED LYRICS TAB (Spotify-style expressive lyrics with rich song backdrop) */}
       {activeTab === 'lyrics' && (
         <div className="relative flex-1 overflow-hidden flex flex-col">
-          {/* Subtle album art ambient tint behind lyrics */}
+          {/* Dynamic album art ambient color wash behind lyrics */}
           {currentTrack?.artworkUrl && (
             <div
-              className="absolute inset-0 opacity-20 filter blur-3xl scale-125 pointer-events-none"
+              className="absolute inset-0 opacity-55 filter blur-[70px] saturate-150 scale-150 pointer-events-none transition-all duration-700"
               style={{
                 backgroundImage: `url(${currentTrack.artworkUrl})`,
                 backgroundPosition: 'center',
@@ -231,7 +231,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
               }}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/60 via-[#09090B]/40 to-[#09090B]/90 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/85 pointer-events-none" />
 
           <div
             ref={lyricsContainerRef}

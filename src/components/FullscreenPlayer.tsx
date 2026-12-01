@@ -111,17 +111,30 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-200">
-      {/* Subtle dynamic ambient canvas */}
-      <div
-        className="absolute inset-0 opacity-25 filter blur-[100px] scale-125 pointer-events-none transition-all duration-1000"
-        style={{
-          backgroundImage: `url(${currentTrack.artworkUrl})`,
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
-        }}
-      />
-      <div className="absolute inset-0 bg-[#09090B]/75 pointer-events-none" />
+    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
+      {/* Dynamic Song-Matched Ambient Backdrop (Apple Music / Spotify Canvas style) */}
+      {currentTrack.artworkUrl && (
+        <>
+          <div
+            className="absolute inset-0 opacity-85 filter blur-[90px] saturate-150 scale-150 pointer-events-none transition-all duration-1000"
+            style={{
+              backgroundImage: `url(${currentTrack.artworkUrl})`,
+              backgroundPosition: 'center',
+              backgroundSize: 'cover',
+            }}
+          />
+          <div
+            className="absolute -inset-24 opacity-50 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 rotate-12"
+            style={{
+              backgroundImage: `url(${currentTrack.artworkUrl})`,
+              backgroundPosition: 'bottom right',
+              backgroundSize: 'cover',
+            }}
+          />
+        </>
+      )}
+      {/* Balanced dark scrim so text & lyrics always stay crisp and high-contrast */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/80 pointer-events-none" />
 
       {/* Top Bar */}
       <div className="relative z-10 px-6 md:px-8 pt-5 pb-3 flex items-center justify-between shrink-0">
@@ -196,11 +209,11 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           </div>
         </div>
 
-        {/* Right: Synced Lyrics (Spotify expressive style; on mobile shown only when toggled) */}
+        {/* Right: Synced Lyrics (Spotify/Apple Music expressive style with top/bottom fade mask) */}
         <div
           className={`${
             showMobileLyrics ? 'flex' : 'hidden md:flex'
-          } h-full max-h-[60vh] md:max-h-[460px] overflow-y-auto pr-2 md:pr-4 space-y-5 scrollbar-none flex-col justify-start`}
+          } h-full max-h-[60vh] md:max-h-[480px] overflow-y-auto py-8 pr-2 md:pr-4 space-y-5 scrollbar-none flex-col justify-start [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]`}
         >
           {lyricsData?.synced ? (
             lyricsData.lines.map((line, idx) => {
