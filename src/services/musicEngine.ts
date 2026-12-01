@@ -13,7 +13,7 @@ function getCached<T>(key: string): T | null {
   const mem = memCache.get(key);
   if (mem && mem.expiresAt > now) return mem.data as T;
 
-  const session = storage.session.get<{ data: T; expiresAt: number } | null>(`cache_${key}`, null);
+  const session = storage.session.get<{ data: T; expiresAt: number } | null>(`cache_v2_${key}`, null);
   if (session && session.expiresAt > now) {
     memCache.set(key, session);
     return session.data;
@@ -25,7 +25,7 @@ function setCached<T>(key: string, data: T, ttlSec = 300): void {
   const expiresAt = Date.now() + ttlSec * 1000;
   const entry = { data, expiresAt };
   memCache.set(key, entry);
-  storage.session.set(`cache_${key}`, entry);
+  storage.session.set(`cache_v2_${key}`, entry);
 }
 
 function buildStreamUrls(decryptedBaseUrl: string): StreamUrls | undefined {
