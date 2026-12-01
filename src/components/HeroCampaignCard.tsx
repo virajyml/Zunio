@@ -40,8 +40,8 @@ export const HeroCampaignCard: React.FC<HeroCampaignCardProps> = ({ featuredTrac
               <div className="text-xs md:text-sm font-bold text-white tracking-tight leading-none font-['Plus_Jakarta_Sans']">
                 Holiday Sessions at Full Volume
               </div>
-              <div className="text-[10px] font-mono font-semibold text-[#8F8F99] tracking-wider uppercase mt-1">
-                ZUNIO CURATED SPECIAL
+              <div className="text-xs text-[#8F8F99] mt-1">
+                Featured Playlist
               </div>
             </div>
           </div>

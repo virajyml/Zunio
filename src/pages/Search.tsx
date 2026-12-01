@@ -109,12 +109,26 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const [tracks, suggs] = await Promise.all([
-          musicEngine.searchTracks(trimmed, 1, 25),
-          musicEngine.getSuggestions(trimmed),
-        ]);
+        let tracks = await musicEngine.searchTracks(trimmed, 1, 25);
+        // If compilation duplicates collapsed results to just a few tracks, enrich with more songs by the top artist
+        if (tracks.length > 0 && tracks.length < 6) {
+          const primaryArtist = tracks[0].artist.split(',')[0].trim();
+          if (primaryArtist && primaryArtist.toLowerCase() !== 'unknown artist') {
+            const artistTracks = await musicEngine.searchTracks(primaryArtist, 1, 12);
+            const seen = new Set(
+              tracks.map((t) => `${t.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').trim()}::${t.artist.split(',')[0].trim().toLowerCase()}`)
+            );
+            for (const at of artistTracks) {
+              const key = `${at.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').trim()}::${at.artist.split(',')[0].trim().toLowerCase()}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                tracks.push(at);
+              }
+            }
+          }
+        }
         setResults(tracks);
-        setSuggestions(suggs);
+        setSuggestions([]);
       } catch (e) {
         console.warn('Search error:', e);
       } finally {
@@ -169,10 +183,10 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors ${
                 filter === cat
-                  ? 'bg-[#0033FF] text-white shadow-sm'
-                  : 'bg-[#121214] border border-[#27272A] text-[#8F8F99] hover:text-[#F4F4F5]'
+                  ? 'bg-white text-black'
+                  : 'bg-[#18181C] text-[#F4F4F5] hover:bg-[#222228]'
               }`}
             >
               {cat}
@@ -181,107 +195,99 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
         </div>
       )}
 
-      {/* Live Suggestions Chips (When typing) */}
-      {suggestions.length > 0 && query.trim() && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-[#8F8F99]">Suggestions:</span>
-          {suggestions.slice(0, 6).map((sugg, i) => (
-            <button
-              key={i}
-              onClick={() => setQuery(sugg)}
-              className="text-xs px-2.5 py-1 rounded-lg bg-[#121214] hover:bg-[#18181C] border border-[#27272A] text-[#8F8F99] hover:text-[#99FFE4] transition-colors"
-            >
-              {sugg}
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* SEARCH RESULTS VIEW */}
       {loading ? (
         <div className="py-24 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#0033FF] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-[#8F8F99] font-mono">Searching high-bitrate index...</p>
+          <div className="w-7 h-7 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
       ) : results.length > 0 ? (
-        <div className="space-y-6">
-          {/* Top Result + Matching Tracks Grid */}
+        <div className="space-y-8">
+          {/* Spotify-style Top Result + Songs Grid */}
           {topResult && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Top Result Card (Spotify Style) */}
-              <div className="md:col-span-1 p-6 rounded-2xl bg-[#121214] border border-[#27272A] shadow-xl flex flex-col justify-between">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#99FFE4] mb-4 block font-mono">
-                    TOP RESULT
-                  </span>
-                  <div className="relative aspect-square rounded-xl overflow-hidden shadow-md bg-[#101010] mb-4">
-                    <img
-                      src={topResult.artworkUrl || '/favicon.svg'}
-                      alt={topResult.title}
-                      className="w-full h-full object-cover"
-                    />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left: Top Result */}
+              <div className="lg:col-span-5 flex flex-col">
+                <h2 className="text-xl font-bold tracking-tight text-white mb-3 font-['Plus_Jakarta_Sans']">
+                  Top result
+                </h2>
+                <div
+                  onClick={() => playTrack(topResult, results)}
+                  className="group relative flex-1 p-5 rounded-xl bg-[#16161A] hover:bg-[#1F1F25] cursor-pointer transition-colors flex flex-col justify-between min-h-[210px]"
+                >
+                  <div>
+                    <div className="w-24 h-24 rounded-lg overflow-hidden shadow-lg bg-[#101010] mb-4">
+                      <img
+                        src={topResult.artworkUrl || '/favicon.svg'}
+                        alt={topResult.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
+                      {topResult.title}
+                    </h3>
+                    <div className="flex items-center gap-2 mt-1.5 text-sm">
+                      <span className="text-[#8F8F99]">Song</span>
+                      <span className="text-[#8F8F99]">•</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onSelectArtist) {
+                            onSelectArtist(topResult.artist.split(',')[0].trim());
+                          }
+                        }}
+                        className="text-white font-semibold hover:underline truncate"
+                      >
+                        {topResult.artist}
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-[#F4F4F5] truncate">{topResult.title}</h3>
-                  <p
-                    onClick={() => onSelectArtist && onSelectArtist(topResult.artist.split(',')[0].trim())}
-                    className="text-sm text-[#8F8F99] hover:text-[#99FFE4] hover:underline cursor-pointer truncate mt-0.5"
-                  >
-                    {topResult.artist}
-                  </p>
-                </div>
 
-                <div className="mt-6 flex flex-col gap-2.5">
-                  <button
-                    onClick={() => playTrack(topResult, results)}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0033FF] hover:bg-[#1A4BFF] text-white font-bold text-sm shadow-md transition-all active:scale-95"
-                  >
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>Stream 320k</span>
-                  </button>
-
-                  <button
-                    onClick={() => onSelectArtist && onSelectArtist(topResult.artist.split(',')[0].trim())}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#171717] hover:bg-[#202020] border border-[#27272A] text-xs font-semibold text-[#8F8F99] hover:text-[#F4F4F5] transition-colors"
-                  >
-                    <Disc3 className="w-3.5 h-3.5 text-[#99FFE4]" />
-                    <span>View {topResult.artist.split(',')[0].trim()}</span>
-                  </button>
+                  {/* Floating Play Button on Hover */}
+                  <div className="absolute right-5 bottom-5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                    <div className="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform">
+                      <Play className="w-5 h-5 fill-black ml-0.5" />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Matching Tracks List */}
-              <div className="md:col-span-2 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8F8F99] px-3 block mb-2 font-mono">
-                  MATCHING SONGS
-                </span>
-                {results.slice(0, 8).map((track, idx) => (
-                  <TrackRow
-                    key={track.id}
-                    track={track}
-                    index={idx}
-                    playlistContext={results}
-                    onSelectArtist={onSelectArtist}
-                  />
-                ))}
+              {/* Right: Songs */}
+              <div className="lg:col-span-7 flex flex-col">
+                <h2 className="text-xl font-bold tracking-tight text-white mb-3 font-['Plus_Jakarta_Sans']">
+                  Songs
+                </h2>
+                <div className="space-y-1">
+                  {results.slice(0, 5).map((track, idx) => (
+                    <TrackRow
+                      key={track.id}
+                      track={track}
+                      index={idx}
+                      playlistContext={results}
+                      onSelectArtist={onSelectArtist}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
           {/* Remaining Track Rows */}
-          {results.length > 8 && (
-            <div className="mt-8 space-y-1 border-t border-[#27272A] pt-6">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8F8F99] px-3 block mb-2 font-mono">
-                MORE RESULTS
-              </span>
-              {results.slice(8).map((track, idx) => (
-                <TrackRow
-                  key={track.id}
-                  track={track}
-                  index={idx + 8}
-                  playlistContext={results}
-                  onSelectArtist={onSelectArtist}
-                />
-              ))}
+          {results.length > 5 && (
+            <div className="pt-4 space-y-2">
+              <h2 className="text-lg font-bold tracking-tight text-white px-2 font-['Plus_Jakarta_Sans']">
+                More results
+              </h2>
+              <div className="space-y-1">
+                {results.slice(5).map((track, idx) => (
+                  <TrackRow
+                    key={track.id}
+                    track={track}
+                    index={idx + 5}
+                    playlistContext={results}
+                    onSelectArtist={onSelectArtist}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </div>

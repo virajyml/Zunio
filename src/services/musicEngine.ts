@@ -13,7 +13,7 @@ function getCached<T>(key: string): T | null {
   const mem = memCache.get(key);
   if (mem && mem.expiresAt > now) return mem.data as T;
 
-  const session = storage.session.get<{ data: T; expiresAt: number } | null>(`cache_v2_${key}`, null);
+  const session = storage.session.get<{ data: T; expiresAt: number } | null>(`cache_v3_${key}`, null);
   if (session && session.expiresAt > now) {
     memCache.set(key, session);
     return session.data;
@@ -25,7 +25,7 @@ function setCached<T>(key: string, data: T, ttlSec = 300): void {
   const expiresAt = Date.now() + ttlSec * 1000;
   const entry = { data, expiresAt };
   memCache.set(key, entry);
-  storage.session.set(`cache_v2_${key}`, entry);
+  storage.session.set(`cache_v3_${key}`, entry);
 }
 
 function buildStreamUrls(decryptedBaseUrl: string): StreamUrls | undefined {
@@ -96,6 +96,19 @@ function mapRawAlbum(raw: any): Album {
   };
 }
 
+function deduplicateSearchResults(tracks: Track[]): Track[] {
+  const seen = new Set<string>();
+  return tracks.filter((t) => {
+    if (!t || !t.id || !t.title) return false;
+    const cleanTitle = t.title.toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').trim();
+    const primaryArtist = t.artist.split(',')[0].replace(/\(.*?\)/g, '').trim().toLowerCase();
+    const key = `${cleanTitle}::${primaryArtist}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function deduplicateTracks(tracks: Track[]): Track[] {
   const seenIds = new Set<string>();
   const seenArtists = new Set<string>();
@@ -164,7 +177,8 @@ export const musicEngine = {
       const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const results = (data.results || []).map(mapRawSong).filter((t: Track) => Boolean(t.id));
+      const rawResults = (data.results || []).map(mapRawSong).filter((t: Track) => Boolean(t.id));
+      const results = deduplicateSearchResults(rawResults);
       if (results.length > 0) {
         setCached(cacheKey, results, 600);
         return results;
@@ -230,8 +244,15 @@ export const musicEngine = {
       if (data.artists?.data) {
         data.artists.data.slice(0, 3).forEach((ar: any) => suggestions.push(sanitizeHtml(ar.name)));
       }
-      setCached(cacheKey, suggestions, 300);
-      return suggestions;
+      const seenSugg = new Set<string>();
+      const unique = suggestions.filter((s) => {
+        const k = s.toLowerCase().trim();
+        if (!k || seenSugg.has(k)) return false;
+        seenSugg.add(k);
+        return true;
+      });
+      setCached(cacheKey, unique, 300);
+      return unique;
     } catch {
       return [];
     }
