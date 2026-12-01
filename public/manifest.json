@@ -1,0 +1,16 @@
+{
+  "name": "Zunio",
+  "short_name": "Zunio",
+  "description": "Ultra-fast, zero-ad music streaming platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

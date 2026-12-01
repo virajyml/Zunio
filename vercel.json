@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/saavn/api.php",
+      "destination": "/api/saavn-proxy"
+    },
+    {
+      "source": "/((?!api/|assets/|favicon\\.svg|manifest\\.json|apple-touch-icon\\.png).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

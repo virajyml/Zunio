@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // User profiles & root collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId);
+
+      // User's liked songs
+      match /likedSongs/{trackId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User's listening history
+      match /history/{entryId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // User's custom playlists
+      match /playlists/{playlistId} {
+        // Read allowed if owner OR if marked public
+        allow read: if isOwner(userId) || resource.data.isPublic == true;
+        allow write: if isOwner(userId);
+
+        // Tracks inside a playlist
+        match /tracks/{trackId} {
+          allow read: if isOwner(userId) || get(/databases/$(database)/documents/users/$(userId)/playlists/$(playlistId)).data.isPublic == true;
+          allow write: if isOwner(userId);
+        }
+      }
+    }
+  }
+}
