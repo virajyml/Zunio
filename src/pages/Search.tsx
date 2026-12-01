@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search as SearchIcon, X, Play, Music, Disc3, Clock, Flame } from 'lucide-react';
+import { Search as SearchIcon, X, Play, Music, Disc3, Clock } from 'lucide-react';
 import { musicEngine } from '@/services/musicEngine';
 import { TrackRow } from '@/components/TrackRow';
 import { useAudioEngine } from '@/context/AudioEngineContext';
@@ -38,18 +38,15 @@ const BROWSE_CATEGORIES: BrowseCategory[] = [
   { id: 'classics', name: '80s & 90s Classics', query: '80s 90s Greatest Hits', color: '#4338CA', gradient: 'from-[#3730A3] to-[#4338CA]' },
 ];
 
-const TRENDING_SEARCHES = [
-  'The Weeknd',
-  'Travis Scott',
-  'Kendrick Lamar',
-  'Billie Eilish',
-  'Drake',
-  'Eminem',
-  'Ariana Grande',
-  'Post Malone',
-  'Taylor Swift',
-  'Bruno Mars',
-  'Sabrina Carpenter',
+const POPULAR_ARTISTS = [
+  { name: 'The Weeknd', image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Ariana Grande', image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Drake', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Kendrick Lamar', image: 'https://images.unsplash.com/photo-1520523839898-507127027584?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Billie Eilish', image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Travis Scott', image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Post Malone', image: 'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=300&auto=format&fit=crop&q=80' },
+  { name: 'Eminem', image: 'https://images.unsplash.com/photo-1445985543470-41fba5c3144a?w=300&auto=format&fit=crop&q=80' },
 ];
 
 export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtist }) => {
@@ -71,13 +68,24 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
     inputRef.current?.focus();
   }, [initialQuery]);
 
-  // Save to recent searches
+  // Save to recent searches (only on deliberate commit, not partial keystrokes)
   const recordSearch = (term: string) => {
     const trimmed = term.trim();
     if (!trimmed || trimmed.length < 2) return;
     setRecentSearches((prev) => {
-      const filtered = prev.filter((s) => s.toLowerCase() !== trimmed.toLowerCase());
-      const updated = [trimmed, ...filtered].slice(0, 8);
+      const lower = trimmed.toLowerCase();
+      const filtered = prev.filter(
+        (s) => s.toLowerCase() !== lower && !lower.startsWith(s.toLowerCase())
+      );
+      const updated = [trimmed, ...filtered].slice(0, 6);
+      storage.set('recent_searches', updated);
+      return updated;
+    });
+  };
+
+  const removeRecentSearch = (term: string) => {
+    setRecentSearches((prev) => {
+      const updated = prev.filter((s) => s !== term);
       storage.set('recent_searches', updated);
       return updated;
     });
@@ -101,7 +109,6 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        recordSearch(trimmed);
         const [tracks, suggs] = await Promise.all([
           musicEngine.searchTracks(trimmed, 1, 25),
           musicEngine.getSuggestions(trimmed),
@@ -130,7 +137,12 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search songs, artists, albums, or vibes..."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && query.trim()) {
+              recordSearch(query);
+            }
+          }}
+          placeholder="What do you want to listen to?"
           className="w-full pl-12 pr-12 py-3.5 rounded-xl bg-[#121214] border border-[#27272A] text-[#F4F4F5] placeholder-[#8F8F99] focus:outline-none focus:border-[#52525B] focus:bg-[#16161A] text-sm md:text-base shadow-sm transition-all"
         />
         {query ? (
@@ -282,14 +294,13 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
       ) : (
         /* INITIAL EXPLORATION STATE (When search input is empty) */
         <div className="space-y-10 animate-in fade-in duration-300">
-          {/* Recent Searches (if any) */}
+          {/* Recent Searches (Clean removable chips, only saved on deliberate search) */}
           {recentSearches.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#F4F4F5] flex items-center gap-2 font-['Plus_Jakarta_Sans']">
-                  <Clock className="w-4 h-4 text-[#8F8F99]" />
-                  <span>Recent Searches</span>
-                </h3>
+                <h2 className="text-lg font-bold tracking-tight text-[#F4F4F5] font-['Plus_Jakarta_Sans']">
+                  Recent searches
+                </h2>
                 <button
                   onClick={clearRecentSearches}
                   className="text-xs font-semibold text-[#8F8F99] hover:text-[#F4F4F5] transition-colors"
@@ -298,34 +309,62 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
                 </button>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                {recentSearches.map((term, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setQuery(term)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#121214] hover:bg-[#18181C] border border-[#27272A] text-xs text-[#F4F4F5] hover:text-[#99FFE4] transition-colors"
+                {recentSearches.map((term) => (
+                  <div
+                    key={term}
+                    className="group flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-lg bg-[#16161A] hover:bg-[#1E1E24] text-xs font-medium text-[#F4F4F5] transition-colors"
                   >
-                    <span>{term}</span>
-                  </button>
+                    <button
+                      onClick={() => setQuery(term)}
+                      className="flex items-center gap-2 text-left"
+                    >
+                      <Clock className="w-3.5 h-3.5 text-[#8F8F99]" />
+                      <span>{term}</span>
+                    </button>
+                    <button
+                      onClick={() => removeRecentSearch(term)}
+                      className="p-0.5 rounded text-[#8F8F99] hover:text-white transition-colors"
+                      title="Remove"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Trending Searches Pills */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-[#F4F4F5] flex items-center gap-2 font-['Plus_Jakarta_Sans']">
-              <Flame className="w-4 h-4 text-[#0033FF]" />
-              <span>Trending Artists & Searches</span>
-            </h3>
-            <div className="flex items-center gap-2 flex-wrap">
-              {TRENDING_SEARCHES.map((artist, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setQuery(artist)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#121214] hover:bg-[#18181C] border border-[#27272A] hover:border-[#3F3F46] text-xs font-semibold text-[#8F8F99] hover:text-[#F4F4F5] transition-colors"
+          {/* Popular Artists (Circular Spotify-style Artist Cards) */}
+          <div className="space-y-4">
+            <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#F4F4F5] font-['Plus_Jakarta_Sans']">
+              Popular artists
+            </h2>
+            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
+              {POPULAR_ARTISTS.map((artist) => (
+                <div
+                  key={artist.name}
+                  onClick={() => {
+                    recordSearch(artist.name);
+                    if (onSelectArtist) {
+                      onSelectArtist(artist.name);
+                    } else {
+                      setQuery(artist.name);
+                    }
+                  }}
+                  className="group w-36 sm:w-40 shrink-0 p-3 rounded-lg bg-[#121214] hover:bg-[#18181C] cursor-pointer transition-colors flex flex-col items-center text-center"
                 >
-                  {artist}
-                </button>
+                  <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-[#181818] shadow-md mb-3">
+                    <img
+                      src={artist.image}
+                      alt={artist.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="text-sm font-semibold text-[#F4F4F5] truncate w-full group-hover:underline">
+                    {artist.name}
+                  </div>
+                  <div className="text-xs text-[#8F8F99] mt-0.5">Artist</div>
+                </div>
               ))}
             </div>
           </div>
