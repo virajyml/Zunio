@@ -77,8 +77,8 @@ export const App: React.FC = () => {
         />
       </div>
 
-      {/* 2. Main Fluid Viewport (Scrollable, padded for player bar) */}
-      <main className="flex-1 overflow-y-auto pb-28 md:pb-28 bg-[#09090B]">
+      {/* 2. Main Fluid Viewport (Scrollable, padded for player bar + mobile mini-player) */}
+      <main className="flex-1 overflow-y-auto pb-36 md:pb-24 bg-[#09090B]">
         {currentTab === 'home' && (
           <Home
             onSelectArtist={handleSelectArtist}

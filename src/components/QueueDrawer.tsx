@@ -256,12 +256,12 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                     key={idx}
                     ref={isActive ? activeLineRef : null}
                     onClick={() => seek(line.timeMs / 1000)}
-                    className={`cursor-pointer transition-all duration-300 font-['Plus_Jakarta_Sans'] tracking-tight leading-snug ${
+                    className={`cursor-pointer transition-all duration-500 ease-out font-['Plus_Jakarta_Sans'] tracking-tight leading-snug origin-left ${
                       isActive
-                        ? 'text-white text-2xl font-extrabold opacity-100'
+                        ? 'text-white text-2xl font-extrabold opacity-100 scale-[1.02] blur-none'
                         : isPast
-                        ? 'text-white/30 hover:text-white/75 text-lg font-bold'
-                        : 'text-white/55 hover:text-white/90 text-lg font-bold'
+                        ? 'text-white/30 blur-[0.5px] hover:blur-none hover:text-white/80 text-lg font-bold'
+                        : 'text-white/50 blur-[0.4px] hover:blur-none hover:text-white/90 text-lg font-bold'
                     }`}
                   >
                     {line.text}

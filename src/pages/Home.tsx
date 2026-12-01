@@ -54,7 +54,7 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
   const allTimeShelf = shelves.find((s) => s.id === 'all-time-favorites');
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-10 animate-in fade-in duration-200">
+    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-7 md:space-y-10 animate-in fade-in duration-200">
       {/* Editorial Split Hero Banner (Matching User Reference Image) */}
       <HeroCampaignCard
         featuredTrack={featuredTrack}

@@ -50,7 +50,7 @@ export const GenreSection: React.FC<GenreSectionProps> = ({ onSelectGenre }) => 
             key={genre.id}
             onClick={() => onSelectGenre(genre.name)}
             style={{ backgroundColor: genre.bg }}
-            className={`group relative h-24 sm:h-28 rounded-xl overflow-hidden shadow-md cursor-pointer transition-all duration-200 hover:brightness-110 active:brightness-95 flex items-center justify-center p-4`}
+            className={`group relative h-20 sm:h-28 rounded-xl overflow-hidden shadow-md cursor-pointer transition-all duration-200 hover:brightness-110 active:brightness-95 flex items-center justify-center p-3 sm:p-4`}
           >
             {/* Subtle photographic / acoustic texture underlay */}
             <div

@@ -112,11 +112,11 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
   return (
     <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
-      {/* Dynamic Song-Matched Ambient Backdrop (Apple Music / Spotify Canvas style) */}
+      {/* Dynamic Song-Matched Living Mesh Backdrop (Apple Music style) */}
       {currentTrack.artworkUrl && (
         <>
           <div
-            className="absolute inset-0 opacity-85 filter blur-[90px] saturate-150 scale-150 pointer-events-none transition-all duration-1000"
+            className="absolute inset-0 opacity-85 filter blur-[90px] saturate-150 pointer-events-none transition-all duration-1000 animate-float-slow"
             style={{
               backgroundImage: `url(${currentTrack.artworkUrl})`,
               backgroundPosition: 'center',
@@ -124,7 +124,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             }}
           />
           <div
-            className="absolute -inset-24 opacity-50 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 rotate-12"
+            className="absolute -inset-24 opacity-55 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 animate-float-slow-reverse"
             style={{
               backgroundImage: `url(${currentTrack.artworkUrl})`,
               backgroundPosition: 'bottom right',
@@ -173,9 +173,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
       {/* Stage Center */}
       <div className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center min-h-0 py-2 md:py-6">
-        {/* Left: Artwork & Metadata (hidden on mobile only when Lyrics view is toggled on) */}
+        {/* Left: Artwork & Metadata (Apple Music play/pause artwork elevation) */}
         <div className={`${showMobileLyrics ? 'hidden md:flex' : 'flex'} flex-col items-center md:items-start text-left w-full`}>
-          <div className="relative max-w-[300px] sm:max-w-[340px] md:max-w-[380px] w-full aspect-square rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-white/10 mb-5">
+          <div
+            className={`relative max-w-[280px] sm:max-w-[340px] md:max-w-[380px] w-full aspect-square rounded-2xl overflow-hidden border border-white/10 mb-5 transition-all duration-500 ease-out ${
+              isPlaying
+                ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.75)]'
+                : 'scale-[0.93] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.55)]'
+            }`}
+          >
             <img
               src={currentTrack.artworkUrl || '/favicon.svg'}
               alt={currentTrack.title}
@@ -224,12 +230,12 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                   key={idx}
                   ref={isActive ? activeLineRef : null}
                   onClick={() => seek(line.timeMs / 1000)}
-                  className={`cursor-pointer transition-all duration-300 font-['Plus_Jakarta_Sans'] font-extrabold tracking-tight leading-snug ${
+                  className={`cursor-pointer transition-all duration-500 ease-out font-['Plus_Jakarta_Sans'] font-extrabold tracking-tight leading-snug origin-left ${
                     isActive
-                      ? 'text-white text-2xl sm:text-3xl md:text-4xl opacity-100'
+                      ? 'text-white text-2xl sm:text-3xl md:text-4xl opacity-100 scale-[1.03] blur-none'
                       : isPast
-                      ? 'text-white/30 hover:text-white/75 text-lg sm:text-xl md:text-2xl'
-                      : 'text-white/55 hover:text-white/90 text-lg sm:text-xl md:text-2xl'
+                      ? 'text-white/30 blur-[0.7px] hover:blur-none hover:text-white/80 text-lg sm:text-xl md:text-2xl'
+                      : 'text-white/50 blur-[0.5px] hover:blur-none hover:text-white/90 text-lg sm:text-xl md:text-2xl'
                   }`}
                 >
                   {line.text}

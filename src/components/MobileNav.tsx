@@ -13,58 +13,67 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   onSelectTab,
   onOpenFullscreen,
 }) => {
-  const { currentTrack, isPlaying, togglePlayPause, nextTrack } = useAudioEngine();
+  const { currentTrack, isPlaying, currentTime, duration, togglePlayPause, nextTrack } = useAudioEngine();
+  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex flex-col">
-      {/* Floating Mini-Player */}
+      {/* Floating Apple-style Frosted Mini-Player */}
       {currentTrack && (
         <div
           onClick={onOpenFullscreen}
-          className="mx-3 mb-2 px-3 py-2 rounded-2xl bg-[#101010]/95 border border-[#27272A] backdrop-blur-xl flex items-center justify-between shadow-2xl cursor-pointer"
+          className="relative mx-3 mb-2 px-3 py-2 rounded-2xl bg-[#141418]/90 border border-white/10 backdrop-blur-2xl flex items-center justify-between shadow-[0_12px_32px_rgba(0,0,0,0.65)] cursor-pointer overflow-hidden active:scale-[0.99] transition-transform"
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
             <img
               src={currentTrack.artworkUrl || '/favicon.svg'}
               alt={currentTrack.title}
-              className="w-10 h-10 rounded-lg object-cover border border-[#27272A] shrink-0"
+              className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#1C1C20]"
             />
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#F4F4F5] truncate">
+              <div className="text-xs font-semibold text-white truncate">
                 {currentTrack.title}
               </div>
-              <div className="text-[10px] text-[#8F8F99] truncate">
+              <div className="text-[11px] text-[#8F8F99] truncate">
                 {currentTrack.artist}
               </div>
             </div>
           </div>
 
           <div
-            className="flex items-center gap-2"
+            className="flex items-center gap-1.5 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={togglePlayPause}
-              className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shadow-md"
+              className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shadow-md active:scale-90 transition-transform"
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5 fill-black" /> : <Play className="w-3.5 h-3.5 fill-black ml-0.5" />}
             </button>
             <button
               onClick={nextTrack}
-              className="p-2 text-[#8F8F99] hover:text-[#F4F4F5]"
+              className="p-2 text-white/75 hover:text-white active:scale-90 transition-transform"
             >
               <SkipForward className="w-4 h-4 fill-current" />
             </button>
+          </div>
+
+          {/* Live bottom progress bar */}
+          <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10">
+            <div
+              style={{ width: `${progressPct}%` }}
+              className="h-full bg-white transition-all duration-200"
+            />
           </div>
         </div>
       )}
 
       {/* Bottom Tabs */}
-      <nav className="h-14 bg-[#09090B]/98 border-t border-[#27272A] flex items-center justify-around px-4 backdrop-blur-xl">
+      <nav className="h-14 pb-[env(safe-area-inset-bottom)] bg-[#09090B]/90 border-t border-white/10 flex items-center justify-around px-4 backdrop-blur-2xl">
         <button
           onClick={() => onSelectTab('home')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
-            currentTab === 'home' ? 'text-[#99FFE4] font-bold' : 'text-[#8F8F99]'
+          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
+            currentTab === 'home' ? 'text-white font-semibold' : 'text-[#8F8F99]'
           }`}
         >
           <Home className="w-5 h-5" />
@@ -73,8 +82,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
         <button
           onClick={() => onSelectTab('search')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
-            currentTab === 'search' ? 'text-[#99FFE4] font-bold' : 'text-[#8F8F99]'
+          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
+            currentTab === 'search' ? 'text-white font-semibold' : 'text-[#8F8F99]'
           }`}
         >
           <Search className="w-5 h-5" />
@@ -83,8 +92,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
         <button
           onClick={() => onSelectTab('library')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
-            currentTab === 'library' ? 'text-[#99FFE4] font-bold' : 'text-[#8F8F99]'
+          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors active:scale-95 ${
+            currentTab === 'library' ? 'text-white font-semibold' : 'text-[#8F8F99]'
           }`}
         >
           <Library className="w-5 h-5" />

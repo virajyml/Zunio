@@ -67,10 +67,10 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
         </div>
       </div>
 
-      {/* Horizontal Scroll Track (Freefy.app / Spotify framing) */}
+      {/* Horizontal Scroll Track (Snap-scroll on mobile, Freefy/Spotify framing) */}
       <div
         ref={scrollRef}
-        className="flex items-stretch gap-4 overflow-x-auto pb-3 scrollbar-none scroll-smooth"
+        className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-3 scrollbar-none scroll-smooth snap-x snap-mandatory"
       >
         {tracks.map((track) => {
           const isCurrent = currentTrack?.id === track.id;
@@ -78,7 +78,7 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
             <div
               key={track.id}
               onClick={() => playTrack(track, tracks)}
-              className="group w-44 md:w-48 shrink-0 p-3 rounded-lg bg-[#121214] hover:bg-[#18181C] border border-transparent hover:border-[#27272A]/50 cursor-pointer transition-all duration-200"
+              className="group w-36 sm:w-44 md:w-48 shrink-0 snap-start p-2.5 sm:p-3 rounded-lg bg-[#121214] hover:bg-[#18181C] border border-transparent hover:border-[#27272A]/50 cursor-pointer transition-all duration-200"
             >
               {/* Artwork Container */}
               <div className="relative aspect-square w-full rounded-md overflow-hidden bg-[#101010] shadow-md">
