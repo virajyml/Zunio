@@ -13,78 +13,66 @@ export const HeroCampaignCard: React.FC<HeroCampaignCardProps> = ({ featuredTrac
   if (dismissed) return null;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-[#0C0C12] border border-[#27272A] shadow-2xl flex flex-col md:flex-row items-stretch my-2 group transition-all duration-300">
-      {/* Left Column: Full-Bleed High-Res Atmospheric Photography (Matching User Screenshot) */}
-      <div className="relative w-full md:w-5/12 h-56 md:h-72 lg:h-80 shrink-0 overflow-hidden">
-        <img
-          src="/hero-christmas.jpg"
-          alt="Warm Festive & Holiday Atmosphere"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-transparent via-transparent to-[#0C0C12]/90 md:to-[#0C0C12]" />
-      </div>
+    <div className="relative rounded-2xl overflow-hidden bg-[#09090B] border border-white/10 shadow-2xl my-2 min-h-[240px] sm:min-h-[270px] flex items-center group">
+      {/* Full-Bleed Crisp Cinematic Background Image */}
+      <img
+        src="/hero-christmas.jpg"
+        alt="Holiday Atmosphere"
+        className="absolute inset-0 w-full h-full object-cover object-left"
+      />
 
-      {/* Right Column: Deep Obsidian Editorial Content Panel */}
-      <div className="relative w-full md:w-7/12 p-6 md:p-8 flex flex-col justify-between bg-[#0C0C12] overflow-hidden">
-        {/* Top Meta Bar + Dismiss Button */}
-        <div className="flex items-center justify-between z-10">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-md overflow-hidden bg-[#18181B] border border-white/10 shrink-0 shadow-sm flex items-center justify-center">
-              <img
-                src={featuredTrack?.artworkUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100&auto=format&fit=crop&q=80'}
-                alt="Thumbnail"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div>
-              <div className="text-xs md:text-sm font-bold text-white tracking-tight leading-none font-['Plus_Jakarta_Sans']">
-                {featuredTrack?.title || 'Last Christmas'}
-              </div>
-              <div className="text-xs text-[#8F8F99] mt-1">
-                {featuredTrack?.artist || 'Wham!'} • Holiday Playlist
-              </div>
-            </div>
+      {/* Smooth Editorial Gradient Scrim (Left photo visible -> Right deep dark obsidian for crisp text) */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30 md:bg-gradient-to-r md:from-black/15 md:via-black/75 md:to-[#09090B]/98" />
+
+      {/* Dismiss Button */}
+      <button
+        onClick={() => setDismissed(true)}
+        className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-black/40 hover:bg-black/70 text-white/70 hover:text-white backdrop-blur-md transition-colors"
+        title="Dismiss banner"
+      >
+        <X className="w-4 h-4" />
+      </button>
+
+      {/* Content Overlay (Right-aligned on desktop, bottom-aligned on mobile) */}
+      <div className="relative z-10 w-full flex justify-end p-6 sm:p-8 md:p-10">
+        <div className="w-full md:w-7/12 lg:w-6/12 space-y-4">
+          {/* Compact Track Pill */}
+          <div className="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
+            <img
+              src={featuredTrack?.artworkUrl || '/favicon.svg'}
+              alt={featuredTrack?.title || 'Last Christmas'}
+              className="w-6 h-6 rounded-full object-cover shrink-0"
+            />
+            <span className="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-none">
+              {featuredTrack?.title || 'Last Christmas'}
+            </span>
+            <span className="text-xs text-white/50">•</span>
+            <span className="text-xs text-white/75 truncate">
+              {featuredTrack?.artist || 'Wham!'}
+            </span>
           </div>
 
-          <button
-            onClick={() => setDismissed(true)}
-            className="p-1 rounded-md text-[#8F8F99] hover:text-white hover:bg-white/5 transition-colors"
-            title="Dismiss banner"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+          {/* Bold Editorial Headline */}
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-[1.1] font-['Plus_Jakarta_Sans']">
+              Why wait for Christmas? Start it now.
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-300/90 max-w-md leading-relaxed">
+              The songs that make the holidays sound like home.
+            </p>
+          </div>
 
-        {/* Central Punchy Editorial Headline & Subtitle */}
-        <div className="my-4 md:my-5 z-10">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#F4F4F5] tracking-tight leading-tight font-['Plus_Jakarta_Sans']">
-            Why wait for Christmas? Start it now.
-          </h1>
-          <p className="text-xs sm:text-sm text-[#8F8F99] mt-2 max-w-lg leading-relaxed font-normal">
-            The songs that make the holidays sound like home. Streaming zero-ad in master 320kbps audio.
-          </p>
+          {/* Crisp Pill CTA */}
+          <div className="pt-1">
+            <button
+              onClick={() => onPlay(featuredTrack)}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-black font-bold text-xs sm:text-sm hover:bg-zinc-200 hover:scale-[1.02] active:scale-95 transition-all shadow-xl"
+            >
+              <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black" />
+              <span>Listen now</span>
+            </button>
+          </div>
         </div>
-
-        {/* Bottom CTA Row: Pill Listen Now Button */}
-        <div className="z-10 pt-1">
-          <button
-            onClick={() => onPlay(featuredTrack)}
-            className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white text-black font-bold text-xs sm:text-sm hover:bg-zinc-200 transition-all hover:scale-105 active:scale-95 shadow-xl"
-          >
-            <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black" />
-            <span>Listen now</span>
-          </button>
-        </div>
-
-        {/* Subtle Decorative Arc Graphic (Matching User Reference Image) */}
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-14 -right-14 w-52 h-52 md:w-64 md:h-64 rounded-full border-[20px] border-[#99FFE4]/5 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-20 -right-20 w-64 h-64 md:w-80 md:h-80 rounded-full border-[24px] border-[#0033FF]/15 pointer-events-none"
-        />
       </div>
     </div>
   );
