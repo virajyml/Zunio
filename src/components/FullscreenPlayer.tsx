@@ -12,6 +12,8 @@ import {
   VolumeX,
   Heart,
   Mic2,
+  AlignLeft,
+  Sparkles,
 } from 'lucide-react';
 import { useAudioEngine } from '@/context/AudioEngineContext';
 import { useAuth } from '@/context/AuthContext';
@@ -23,6 +25,25 @@ interface FullscreenPlayerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectArtist?: (artistName: string) => void;
+}
+
+// Vibrant fallback palette if image CORS blocks canvas sampling
+const VIBRANT_PALETTE = [
+  '#0033FF',
+  '#99FFE4',
+  '#EC4899',
+  '#8B5CF6',
+  '#F59E0B',
+  '#06B6D4',
+  '#10B981',
+];
+
+function getFallbackGlowColor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return VIBRANT_PALETTE[Math.abs(hash) % VIBRANT_PALETTE.length];
 }
 
 export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
@@ -52,12 +73,71 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
   const { likedSongIds, toggleLike } = useAuth();
   const [lyricsData, setLyricsData] = useState<LyricsData | null>(null);
-  const [showMobileLyrics, setShowMobileLyrics] = useState(false);
+  const [viewMode, setViewMode] = useState<'center' | 'kinetic' | 'scroll'>('center');
+  const [glowColor, setGlowColor] = useState<string>('#0033FF');
   const activeLineRef = useRef<HTMLParagraphElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const isLiked = currentTrack ? likedSongIds.has(currentTrack.id) : false;
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  // Sample vibrant accent color from album art for the funky screen-edge outline glow
+  useEffect(() => {
+    if (!currentTrack?.artworkUrl) {
+      setGlowColor('#0033FF');
+      return;
+    }
+
+    const fallback = getFallbackGlowColor(currentTrack.id || currentTrack.title);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = currentTrack.artworkUrl;
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 24;
+        canvas.height = 24;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return setGlowColor(fallback);
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+
+        let bestR = 0,
+          bestG = 51,
+          bestB = 255,
+          bestScore = -1;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const lum = (r + g + b) / (3 * 255);
+          // Favor vivid, non-black, non-pure-white colors
+          const score = sat * 2 + (lum > 0.2 && lum < 0.85 ? 1 : 0);
+          if (score > bestScore) {
+            bestScore = score;
+            bestR = r;
+            bestG = g;
+            bestB = b;
+          }
+        }
+
+        if (bestScore > 0.8) {
+          setGlowColor(`rgb(${bestR}, ${bestG}, ${bestB})`);
+        } else {
+          setGlowColor(fallback);
+        }
+      } catch {
+        setGlowColor(fallback);
+      }
+    };
+
+    img.onerror = () => setGlowColor(fallback);
+  }, [currentTrack?.id, currentTrack?.artworkUrl]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -70,17 +150,28 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
   useEffect(() => {
     if (!currentTrack || !isOpen) return;
+    let isCancelled = false;
+
     lyricsService
       .getLyrics(currentTrack.title, currentTrack.artist, currentTrack.duration)
-      .then(setLyricsData)
-      .catch(() => setLyricsData(null));
+      .then((data) => {
+        if (!isCancelled) setLyricsData(data);
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
   }, [currentTrack?.id, isOpen]);
 
   useEffect(() => {
-    if (activeLineRef.current) {
-      activeLineRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (viewMode === 'scroll' && activeLineRef.current) {
+      activeLineRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
     }
-  }, [currentTime]);
+  }, [currentTime, isOpen, viewMode]);
 
   if (!isOpen || !currentTrack) return null;
 
@@ -96,8 +187,25 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
     }
   }
 
+  const activeLine =
+    lyricsData?.synced && activeLyricIndex >= 0
+      ? lyricsData.lines[activeLyricIndex]
+      : lyricsData?.synced && lyricsData.lines.length > 0
+      ? lyricsData.lines[0]
+      : null;
+
+  const prevLine =
+    lyricsData?.synced && activeLyricIndex > 0
+      ? lyricsData.lines[activeLyricIndex - 1]
+      : null;
+
+  const nextLine =
+    lyricsData?.synced && activeLyricIndex >= 0 && activeLyricIndex + 1 < lyricsData.lines.length
+      ? lyricsData.lines[activeLyricIndex + 1]
+      : null;
+
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!progressBarRef.current || duration === 0) return;
+    if (!progressBarRef.current || !duration) return;
     const rect = progressBarRef.current.getBoundingClientRect();
     const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     seek(pos * duration);
@@ -110,13 +218,20 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
     }
   };
 
+  const activeWords = activeLine ? activeLine.text.split(/\s+/).filter(Boolean) : [];
+
   return (
-    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
-      {/* Dynamic Song-Matched Living Mesh Backdrop (Apple Music style) */}
+    <div
+      className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300"
+      style={{
+        boxShadow: `inset 0 0 0 3px ${glowColor}, inset 0 0 36px ${glowColor}`,
+      }}
+    >
+      {/* Dynamic Song-Matched Living Mesh Backdrop */}
       {currentTrack.artworkUrl && (
         <>
           <div
-            className="absolute inset-0 opacity-85 filter blur-[90px] saturate-150 pointer-events-none transition-all duration-1000 animate-float-slow"
+            className="absolute inset-0 opacity-75 filter blur-[95px] saturate-150 pointer-events-none transition-all duration-1000 animate-float-slow"
             style={{
               backgroundImage: `url(${currentTrack.artworkUrl})`,
               backgroundPosition: 'center',
@@ -124,7 +239,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             }}
           />
           <div
-            className="absolute -inset-24 opacity-55 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 animate-float-slow-reverse"
+            className="absolute -inset-24 opacity-45 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 animate-float-slow-reverse"
             style={{
               backgroundImage: `url(${currentTrack.artworkUrl})`,
               backgroundPosition: 'bottom right',
@@ -133,131 +248,217 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           />
         </>
       )}
-      {/* Balanced dark scrim so text & lyrics always stay crisp and high-contrast */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/80 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/80 pointer-events-none" />
 
       {/* Top Bar */}
-      <div className="relative z-10 px-6 md:px-8 pt-5 pb-3 flex items-center justify-between shrink-0">
+      <div className="relative z-10 px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-white/70 bg-white/10">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-white/80 bg-white/10">
             {quality.toUpperCase()}
           </span>
-          <span className="text-xs text-[#8F8F99] font-medium truncate max-w-[160px] sm:max-w-none">
-            Now Playing
+          <span className="text-xs text-white/70 font-medium hidden sm:inline">
+            Clox Stage
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Mobile Lyrics Toggle */}
+        {/* Mode Switcher: Center Art / Kinetic Lyrics / Scroll Lyrics */}
+        <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-xl p-1 rounded-full border border-white/10">
           <button
-            onClick={() => setShowMobileLyrics((v) => !v)}
-            className={`md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              showMobileLyrics
+            onClick={() => setViewMode('center')}
+            className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+              viewMode === 'center'
                 ? 'bg-white text-black'
-                : 'bg-white/10 text-white hover:bg-white/20'
+                : 'text-white/75 hover:text-white'
             }`}
           >
-            <Mic2 className="w-3.5 h-3.5" />
+            Player
+          </button>
+          <button
+            onClick={() => setViewMode('kinetic')}
+            className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+              viewMode === 'kinetic'
+                ? 'bg-white text-black'
+                : 'text-white/75 hover:text-white'
+            }`}
+          >
+            <Sparkles className="w-3 h-3" />
+            <span>Kinetic</span>
+          </button>
+          <button
+            onClick={() => setViewMode('scroll')}
+            className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+              viewMode === 'scroll'
+                ? 'bg-white text-black'
+                : 'text-white/75 hover:text-white'
+            }`}
+          >
+            <AlignLeft className="w-3 h-3" />
             <span>Lyrics</span>
           </button>
-
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-            title="Exit Fullscreen (Esc)"
-          >
-            <Minimize2 className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Stage Center */}
-      <div className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-6 md:px-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center min-h-0 py-2 md:py-6">
-        {/* Left: Artwork & Metadata (Apple Music play/pause artwork elevation) */}
-        <div className={`${showMobileLyrics ? 'hidden md:flex' : 'flex'} flex-col items-center md:items-start text-left w-full`}>
-          <div
-            className={`relative max-w-[280px] sm:max-w-[340px] md:max-w-[380px] w-full aspect-square rounded-2xl overflow-hidden border border-white/10 mb-5 transition-all duration-500 ease-out ${
-              isPlaying
-                ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.75)]'
-                : 'scale-[0.93] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.55)]'
-            }`}
-          >
-            <img
-              src={currentTrack.artworkUrl || '/favicon.svg'}
-              alt={currentTrack.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <div className="flex items-center justify-between w-full max-w-[300px] sm:max-w-[340px] md:max-w-[380px]">
-            <div className="min-w-0 pr-4">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white truncate font-['Plus_Jakarta_Sans']">
-                {currentTrack.title}
-              </h1>
-              <p
-                onClick={handleArtistClick}
-                className="text-sm sm:text-base text-white/65 hover:text-white hover:underline cursor-pointer truncate mt-0.5"
-                title={`View ${currentTrack.artist}'s discography`}
-              >
-                {currentTrack.artist} — {currentTrack.album}
-              </p>
-            </div>
-            <button
-              onClick={() => toggleLike(currentTrack)}
-              className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors shrink-0"
-            >
-              <Heart
-                className={`w-6 h-6 ${
-                  isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
-                }`}
-              />
-            </button>
-          </div>
         </div>
 
-        {/* Right: Synced Lyrics (Spotify/Apple Music expressive style with top/bottom fade mask) */}
-        <div
-          className={`${
-            showMobileLyrics ? 'flex' : 'hidden md:flex'
-          } h-full max-h-[60vh] md:max-h-[480px] overflow-y-auto py-8 pr-2 md:pr-4 space-y-5 scrollbar-none flex-col justify-start [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]`}
+        <button
+          onClick={onClose}
+          className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          title="Exit Fullscreen (Esc)"
         >
-          {lyricsData?.synced ? (
-            lyricsData.lines.map((line, idx) => {
-              const isActive = idx === activeLyricIndex;
-              const isPast = activeLyricIndex !== -1 && idx < activeLyricIndex;
-              return (
-                <p
-                  key={idx}
-                  ref={isActive ? activeLineRef : null}
-                  onClick={() => seek(line.timeMs / 1000)}
-                  className={`cursor-pointer transition-all duration-500 ease-out font-['Plus_Jakarta_Sans'] font-extrabold tracking-tight leading-snug origin-left ${
-                    isActive
-                      ? 'text-white text-2xl sm:text-3xl md:text-4xl opacity-100 scale-[1.03] blur-none'
-                      : isPast
-                      ? 'text-white/30 blur-[0.7px] hover:blur-none hover:text-white/80 text-lg sm:text-xl md:text-2xl'
-                      : 'text-white/50 blur-[0.5px] hover:blur-none hover:text-white/90 text-lg sm:text-xl md:text-2xl'
-                  }`}
-                >
-                  {line.text}
-                </p>
-              );
-            })
-          ) : lyricsData?.plainText ? (
-            <div className="text-white/75 text-lg md:text-xl font-bold whitespace-pre-line leading-relaxed font-['Plus_Jakarta_Sans']">
-              {lyricsData.plainText}
-            </div>
-          ) : (
-            <div className="h-full flex items-center justify-center text-white/50 text-sm">
-              <Mic2 className="w-6 h-6 mr-2.5 opacity-40" />
-              <span>No lyrics available for this track</span>
-            </div>
-          )}
-        </div>
+          <Minimize2 className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Bottom Controls */}
-      <div className="relative z-10 max-w-4xl mx-auto w-full px-6 md:px-8 pb-8 pt-2 shrink-0">
-        <div className="flex items-center gap-3 mb-5">
+      {/* STAGE CENTER */}
+      <div className="relative z-10 flex-1 max-w-5xl mx-auto w-full px-6 flex flex-col items-center justify-center min-h-0">
+        {/* VIEW 1: CENTERED ARTWORK & GLOW (Image 2 style) */}
+        {viewMode === 'center' && (
+          <div className="flex flex-col items-center text-center w-full max-w-md animate-in fade-in duration-300">
+            <div
+              className={`w-64 h-64 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] rounded-2xl overflow-hidden border border-white/15 mb-6 transition-all duration-500 ease-out ${
+                isPlaying
+                  ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.8)]'
+                  : 'scale-[0.93] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.55)]'
+              }`}
+              style={{
+                boxShadow: isPlaying
+                  ? `0 24px 70px rgba(0,0,0,0.75), 0 0 40px ${glowColor}40`
+                  : undefined,
+              }}
+            >
+              <img
+                src={currentTrack.artworkUrl || '/favicon.svg'}
+                alt={currentTrack.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="flex items-center justify-center gap-3 w-full px-2">
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-black text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
+                  {currentTrack.title}
+                </h1>
+                <button
+                  onClick={handleArtistClick}
+                  className="text-sm sm:text-base text-white/70 hover:text-white hover:underline truncate mt-0.5 block mx-auto"
+                >
+                  {currentTrack.artist}
+                </button>
+              </div>
+              <button
+                onClick={() => toggleLike(currentTrack)}
+                className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors shrink-0"
+                title={isLiked ? 'Unlike' : 'Like'}
+              >
+                <Heart
+                  className={`w-5 h-5 ${
+                    isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* VIEW 2: KINETIC TYPOGRAPHY LYRIC STAGE (Images 3 & 4 style!) */}
+        {viewMode === 'kinetic' && (
+          <div className="w-full max-w-3xl flex flex-col items-center justify-center text-center space-y-6 py-4">
+            {lyricsData?.synced && activeLine ? (
+              <>
+                {prevLine && (
+                  <p className="text-sm sm:text-base font-bold text-white/25 blur-[0.5px] line-clamp-1">
+                    {prevLine.text}
+                  </p>
+                )}
+
+                {/* Kinetic Word-by-Word Popping Headline */}
+                <div
+                  key={`${activeLyricIndex}_${activeLine.timeMs}`}
+                  className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-4 sm:gap-y-3 py-2"
+                >
+                  {activeWords.map((word, wIdx) => {
+                    // Highlight first or key punchy word with bold inverted badge (like "Can't" in Image 3)
+                    const isHeroWord = wIdx === 0 || (activeWords.length > 3 && wIdx === activeWords.length - 1);
+                    return (
+                      <span
+                        key={`${wIdx}_${word}`}
+                        style={{
+                          animationDelay: `${wIdx * 55}ms`,
+                          backgroundColor: isHeroWord ? glowColor : 'transparent',
+                          color: '#FFFFFF',
+                          textShadow: isHeroWord
+                            ? '0 2px 10px rgba(0,0,0,0.4)'
+                            : `0 6px 28px ${glowColor}88`,
+                        }}
+                        className={`animate-kinetic-word font-['Plus_Jakarta_Sans'] font-black tracking-tight leading-none ${
+                          isHeroWord
+                            ? 'px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-lg text-4xl sm:text-6xl md:text-7xl shadow-2xl'
+                            : 'text-4xl sm:text-6xl md:text-7xl'
+                        }`}
+                      >
+                        {word}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {nextLine && (
+                  <p className="text-base sm:text-lg font-bold text-white/45 line-clamp-1">
+                    {nextLine.text}
+                  </p>
+                )}
+              </>
+            ) : lyricsData?.plainText ? (
+              <div className="max-h-[55vh] overflow-y-auto px-4 text-white/85 text-xl sm:text-2xl font-bold whitespace-pre-line leading-relaxed scrollbar-none">
+                {lyricsData.plainText}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-3 text-white/50">
+                <Mic2 className="w-8 h-8 opacity-40" />
+                <span className="text-sm">No synced lyrics available for this track</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* VIEW 3: APPLE MUSIC SCROLL LYRICS */}
+        {viewMode === 'scroll' && (
+          <div className="w-full max-w-2xl h-full max-h-[58vh] overflow-y-auto py-8 px-2 space-y-5 scrollbar-none flex flex-col justify-start [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_85%,transparent)]">
+            {lyricsData?.synced ? (
+              lyricsData.lines.map((line, idx) => {
+                const isActive = idx === activeLyricIndex;
+                const isPast = activeLyricIndex !== -1 && idx < activeLyricIndex;
+                return (
+                  <p
+                    key={idx}
+                    ref={isActive ? activeLineRef : null}
+                    onClick={() => seek(line.timeMs / 1000)}
+                    className={`cursor-pointer transition-all duration-500 ease-out font-['Plus_Jakarta_Sans'] font-extrabold tracking-tight leading-snug origin-left ${
+                      isActive
+                        ? 'text-white text-2xl sm:text-3xl md:text-4xl opacity-100 scale-[1.03] blur-none'
+                        : isPast
+                        ? 'text-white/30 blur-[0.7px] hover:blur-none hover:text-white/80 text-lg sm:text-xl md:text-2xl'
+                        : 'text-white/50 blur-[0.5px] hover:blur-none hover:text-white/90 text-lg sm:text-xl md:text-2xl'
+                    }`}
+                  >
+                    {line.text}
+                  </p>
+                );
+              })
+            ) : lyricsData?.plainText ? (
+              <div className="text-white/75 text-lg md:text-xl font-bold whitespace-pre-line leading-relaxed font-['Plus_Jakarta_Sans']">
+                {lyricsData.plainText}
+              </div>
+            ) : (
+              <div className="h-full flex items-center justify-center text-white/50 text-sm">
+                <Mic2 className="w-6 h-6 mr-2.5 opacity-40" />
+                <span>No lyrics available for this track</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Controls (Compact Centered Pill Style like Image 2) */}
+      <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pb-7 pt-2 shrink-0">
+        <div className="flex items-center gap-3 mb-4">
           <span className="text-xs font-mono tabular-nums text-white/60 w-10 text-right">
             {formatDuration(currentTime)}
           </span>
@@ -266,10 +467,10 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             onClick={handleSeek}
             className="flex-1 py-2 cursor-pointer group"
           >
-            <div className="w-full h-1.5 bg-white/20 rounded-full">
+            <div className="w-full h-1 bg-white/20 rounded-full">
               <div
-                style={{ width: `${progressPercent}%` }}
-                className="h-1.5 bg-white rounded-full"
+                style={{ width: `${progressPercent}%`, backgroundColor: '#FFFFFF' }}
+                className="h-1 rounded-full"
               />
             </div>
           </div>
@@ -278,67 +479,68 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-center gap-4 sm:gap-6">
           <button
             onClick={toggleShuffle}
-            className={`p-2 transition-colors ${
-              isShuffled ? 'text-[#99FFE4]' : 'text-white/60 hover:text-white'
+            className={`w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${
+              isShuffled ? 'text-[#99FFE4]' : 'text-white/75'
             }`}
+            title="Shuffle"
           >
-            <Shuffle className="w-5 h-5" />
+            <Shuffle className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-7 sm:gap-8">
-            <button
-              onClick={prevTrack}
-              className="p-2 text-white/80 hover:text-white transition-transform active:scale-95"
-            >
-              <SkipBack className="w-7 h-7 fill-current" />
-            </button>
+          <button
+            onClick={prevTrack}
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-transform active:scale-95"
+            title="Previous"
+          >
+            <SkipBack className="w-5 h-5 fill-current" />
+          </button>
 
-            <button
-              onClick={togglePlayPause}
-              className="w-14 h-14 rounded-full bg-white hover:bg-zinc-200 active:scale-95 text-black flex items-center justify-center shadow-xl transition-all"
-            >
-              {isPlaying ? (
-                <Pause className="w-6 h-6 fill-black" />
-              ) : (
-                <Play className="w-6 h-6 fill-black ml-0.5" />
-              )}
-            </button>
+          <button
+            onClick={togglePlayPause}
+            className="w-13 h-13 rounded-full bg-white hover:bg-zinc-200 active:scale-95 text-black flex items-center justify-center shadow-xl transition-all"
+            title={isPlaying ? 'Pause' : 'Play'}
+          >
+            {isPlaying ? (
+              <Pause className="w-5 h-5 fill-black" />
+            ) : (
+              <Play className="w-5 h-5 fill-black ml-0.5" />
+            )}
+          </button>
 
-            <button
-              onClick={nextTrack}
-              className="p-2 text-white/80 hover:text-white transition-transform active:scale-95"
-            >
-              <SkipForward className="w-7 h-7 fill-current" />
-            </button>
-          </div>
+          <button
+            onClick={nextTrack}
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-transform active:scale-95"
+            title="Next"
+          >
+            <SkipForward className="w-5 h-5 fill-current" />
+          </button>
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={cycleRepeatMode}
-              className={`p-2 transition-colors ${
-                repeatMode !== 'off' ? 'text-[#99FFE4]' : 'text-white/60 hover:text-white'
-              }`}
-            >
-              {repeatMode === 'one' ? <Repeat1 className="w-5 h-5" /> : <Repeat className="w-5 h-5" />}
-            </button>
+          <button
+            onClick={cycleRepeatMode}
+            className={`w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${
+              repeatMode !== 'off' ? 'text-[#99FFE4]' : 'text-white/75'
+            }`}
+            title="Repeat"
+          >
+            {repeatMode === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
+          </button>
 
-            <div className="hidden sm:flex items-center gap-2">
-              <button onClick={toggleMute} className="text-white/60 hover:text-white">
-                {isMuted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={isMuted ? 0 : volume}
-                onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-24 h-1 bg-white/20 rounded-full appearance-none accent-white cursor-pointer"
-              />
-            </div>
+          <div className="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l border-white/15">
+            <button onClick={toggleMute} className="text-white/70 hover:text-white">
+              {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={isMuted ? 0 : volume}
+              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              className="w-20 h-1 bg-white/20 rounded-full appearance-none accent-white cursor-pointer"
+            />
           </div>
         </div>
       </div>

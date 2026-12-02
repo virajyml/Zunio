@@ -111,3 +111,27 @@
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Kinetic Lyric Word Pop (Images 3 & 4) */
+@keyframes kineticWordIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.86);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.animate-kinetic-word {
+  display: inline-block;
+  animation: kineticWordIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
