@@ -3,6 +3,7 @@ import type { Track, AudioQuality, RepeatMode, PlaybackState } from '@/types/mus
 import { storage } from '@/utils/storage';
 import { dbService } from '@/services/dbService';
 import { authService } from '@/services/authService';
+import { musicEngine } from '@/services/musicEngine';
 
 interface AudioEngineContextValue {
   currentTrack: Track | null;
@@ -182,9 +183,27 @@ export const AudioEngineProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prebufferNextTrack(nextIdx, quality);
     }
 
-    // Record listening history
+    // Record listening history & dynamic vibe artist
+    musicEngine.recordArtistVibe(track.artist);
     const user = authService.getCurrentUser();
     dbService.recordPlay(user ? user.uid : 'local_guest', track);
+
+    // Spotify-style Autoplay Radio: if playing a single song or near end of queue, silently queue similar vibe/viral/niche tracks
+    if (targetIndex >= targetQueue.length - 1) {
+      const existingIds = targetQueue.map((t) => t.id);
+      musicEngine
+        .getSmartRecommendations(track, existingIds)
+        .then((recs) => {
+          if (recs.length === 0) return;
+          setQueue((prev) => {
+            const seen = new Set(prev.map((t) => t.id));
+            const uniqueRecs = recs.filter((r) => !seen.has(r.id));
+            if (uniqueRecs.length === 0) return prev;
+            return [...prev, ...uniqueRecs];
+          });
+        })
+        .catch(() => {});
+    }
   }, [queue, quality, getStreamUrl, prebufferNextTrack]);
 
   // Smart Next Track
@@ -202,6 +221,19 @@ export const AudioEngineProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (nextIdx >= queue.length) {
       if (repeatMode === 'all') {
         nextIdx = 0;
+      } else if (currentTrack) {
+        // Fetch vibe-matched radio recommendations if user hits Next at end of queue
+        musicEngine
+          .getSmartRecommendations(currentTrack, queue.map((t) => t.id))
+          .then((recs) => {
+            if (recs.length > 0) {
+              playTrack(recs[0], [...queue, ...recs]);
+            } else {
+              setPlaybackState('paused');
+            }
+          })
+          .catch(() => setPlaybackState('paused'));
+        return;
       } else {
         setPlaybackState('paused');
         return;

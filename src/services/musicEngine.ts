@@ -139,6 +139,52 @@ function deduplicateTracks(tracks: Track[]): Track[] {
   });
 }
 
+// Curated artist-to-vibe/niche/viral neighbor graph for Spotify-like radio & "Because You Listened to"
+const VIBE_NEIGHBORS: Record<string, string[]> = {
+  'the weeknd': ['Don Toliver', 'Brent Faiyaz', 'Chase Atlantic', 'Frank Ocean', 'Bryson Tiller', 'SZA', '6LACK'],
+  'drake': ['21 Savage', 'Travis Scott', 'Future', 'Brent Faiyaz', 'PARTYNEXTDOOR', 'J. Cole', 'Baby Keem'],
+  'travis scott': ['Don Toliver', 'Playboi Carti', 'Future', 'Metro Boomin', '21 Savage', 'Yeat', 'A$AP Rocky'],
+  'kendrick lamar': ['J. Cole', 'Baby Keem', 'Tyler, The Creator', 'Vince Staples', 'Joey Bada$$', 'Denzel Curry'],
+  'eminem': ['50 Cent', 'Dr. Dre', 'Kendrick Lamar', 'J. Cole', 'NF', 'Logic', 'Joyner Lucas'],
+  'sabrina carpenter': ['Chappell Roan', 'Olivia Rodrigo', 'Gracie Abrams', 'Tate McRae', 'Ariana Grande', 'Madison Beer'],
+  'ariana grande': ['Sabrina Carpenter', 'SZA', 'Victoria Monet', 'Madison Beer', 'Tate McRae', 'Summer Walker'],
+  'billie eilish': ['Lorde', 'Lana Del Rey', 'Clairo', 'beabadoobee', 'Gracie Abrams', 'Conan Gray'],
+  'taylor swift': ['Gracie Abrams', 'Olivia Rodrigo', 'Sabrina Carpenter', 'Lorde', 'Phoebe Bridgers', 'Maisie Peters'],
+  'post malone': ['Khalid', 'Swae Lee', 'The Kid LAROI', 'Juice WRLD', 'Morgan Wallen', 'Benson Boone'],
+  'bruno mars': ['Anderson .Paak', 'Silk Sonic', 'The Weeknd', 'Charlie Puth', 'Khalid', 'Justin Timberlake'],
+  'arctic monkeys': ['The Neighbourhood', 'Tame Impala', 'Cage The Elephant', 'Chase Atlantic', 'The Strokes', 'Glass Animals'],
+  'wham!': ['George Michael', 'Tears For Fears', 'Duran Duran', 'a-ha', 'Cyndi Lauper', 'Michael Bublé'],
+  'sam fender': ['Noah Kahan', 'Olivia Dean', 'Hozier', 'Declan McKenna', 'Holly Humberstone', 'Catfish and the Bottlemen'],
+  'noah kahan': ['Hozier', 'Zach Bryan', 'Sam Fender', 'Gracie Abrams', 'Lizzy McAlpine', 'Lord Huron'],
+};
+
+const VIRAL_NICHE_POOL = [
+  'Frank Ocean Pink + White',
+  'Tame Impala The Less I Know The Better',
+  'The Neighbourhood Sweater Weather',
+  'Chase Atlantic Swim',
+  'Brent Faiyaz Clouded',
+  'Don Toliver No Idea',
+  'Glass Animals Heat Waves',
+  'SZA Snooze',
+  'Chappell Roan Good Luck Babe',
+  'Tyler The Creator See You Again',
+];
+
+function getRelatedArtists(artistName: string): string[] {
+  const clean = artistName.split(',')[0].replace(/\(.*?\)/g, '').trim().toLowerCase();
+  if (VIBE_NEIGHBORS[clean]) {
+    return VIBE_NEIGHBORS[clean];
+  }
+  // Partial match fallback
+  for (const [key, list] of Object.entries(VIBE_NEIGHBORS)) {
+    if (clean.includes(key) || key.includes(clean)) {
+      return list;
+    }
+  }
+  return [];
+}
+
 export const musicEngine = {
   /**
    * Fetch diverse tracks across multiple queries guaranteeing 1 track per artist
@@ -259,17 +305,86 @@ export const musicEngine = {
   },
 
   /**
-   * Record artist interaction for dynamic vibe matching
+   * Record artist interaction for dynamic vibe matching & notify listeners
    */
   recordArtistVibe(artistName: string): void {
     if (!artistName) return;
     const clean = artistName.split(',')[0].replace(/\(.*?\)/g, '').trim();
-    if (clean) {
+    if (clean && clean.toLowerCase() !== 'unknown artist') {
       storage.set('vibe_artist', {
         name: clean,
         timestamp: Date.now(),
       });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('clox:vibe-updated', { detail: clean }));
+      }
     }
+  },
+
+  /**
+   * Build Spotify-style smart recommendations (same vibe + viral/niche neighbors)
+   */
+  async getSmartRecommendations(seedTrack: Track, excludeIds: string[] = []): Promise<Track[]> {
+    const primaryArtist = seedTrack.artist.split(',')[0].replace(/\(.*?\)/g, '').trim();
+    const excludeSet = new Set([seedTrack.id, ...excludeIds]);
+    const related = getRelatedArtists(primaryArtist);
+
+    const queries: string[] = [];
+    if (related.length > 0) {
+      // Mix 2 tracks from the same artist + 1 from each vibe neighbor
+      queries.push(`${primaryArtist}`);
+      related.slice(0, 6).forEach((rel) => queries.push(`${rel} hits`));
+    } else if (primaryArtist && primaryArtist.toLowerCase() !== 'unknown artist') {
+      queries.push(`${primaryArtist}`);
+      queries.push(`${primaryArtist} radio`);
+      // Mix in curated viral/niche tracks
+      VIRAL_NICHE_POOL.slice(0, 5).forEach((q) => queries.push(q));
+    } else {
+      VIRAL_NICHE_POOL.slice(0, 7).forEach((q) => queries.push(q));
+    }
+
+    try {
+      const settled = await Promise.allSettled(
+        queries.map((q) => this.searchTracks(q, 1, 4))
+      );
+      const collected: Track[] = [];
+      for (const res of settled) {
+        if (res.status === 'fulfilled' && res.value.length > 0) {
+          for (const t of res.value) {
+            if (!excludeSet.has(t.id)) {
+              collected.push(t);
+              break;
+            }
+          }
+        }
+      }
+      return deduplicateTracks(collected).filter((t) => !excludeSet.has(t.id));
+    } catch {
+      return [];
+    }
+  },
+
+  /**
+   * Build the "Because You Listened to [Artist]" shelf independently for live refreshes
+   */
+  async getVibeShelf(artistName?: string): Promise<Shelf> {
+    const vibe = storage.get<{ name: string; timestamp: number } | null>('vibe_artist', null);
+    const targetVibeArtist = artistName || vibe?.name || 'The Weeknd';
+    const related = getRelatedArtists(targetVibeArtist);
+
+    const queries = related.length > 0
+      ? [targetVibeArtist, ...related.slice(0, 7)]
+      : [targetVibeArtist, ...VIRAL_NICHE_POOL.slice(0, 6)];
+
+    const vibeSongs = await this.fetchDiverseTracks(queries);
+    return {
+      id: 'vibe-match',
+      title: `Because You Listened to ${targetVibeArtist}`,
+      subtitle: `Similar vibe, viral & niche picks inspired by ${targetVibeArtist}`,
+      type: 'track',
+      badge: 'VIBE MATCH',
+      items: vibeSongs.length > 0 ? vibeSongs : this.getFallbackCatalog().slice(0, 6),
+    };
   },
 
   /**
@@ -341,16 +456,8 @@ export const musicEngine = {
       });
 
       // 3. Dynamic Vibe Match: "Because You Listened to [Artist]"
-      const vibeRaw = await this.searchTracks(`${targetVibeArtist} hits`, 1, 12);
-      const vibeSongs = deduplicateTracks(vibeRaw);
-      shelves.push({
-        id: 'vibe-match',
-        title: `Because You Listened to ${targetVibeArtist}`,
-        subtitle: `Custom acoustic vibe profile tuned to your affinity for ${targetVibeArtist}`,
-        type: 'track',
-        badge: 'VIBE MATCH',
-        items: vibeSongs.length > 0 ? vibeSongs : this.getFallbackCatalog().slice(2, 8),
-      });
+      const vibeShelf = await this.getVibeShelf(targetVibeArtist);
+      shelves.push(vibeShelf);
 
       // 4. All-Time Favorites
       const allTimeQueries = [

@@ -51,9 +51,23 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
       if (!isCancelled) setHistory(entries);
     });
 
+    const handleVibeUpdate = (e: Event) => {
+      const artistName = (e as CustomEvent<string>).detail;
+      if (!artistName) return;
+      musicEngine.getVibeShelf(artistName).then((updatedVibeShelf) => {
+        if (!isCancelled) {
+          setShelves((prev) =>
+            prev.map((s) => (s.id === 'vibe-match' ? updatedVibeShelf : s))
+          );
+        }
+      });
+    };
+    window.addEventListener('clox:vibe-updated', handleVibeUpdate);
+
     return () => {
       isCancelled = true;
       unsubHistory();
+      window.removeEventListener('clox:vibe-updated', handleVibeUpdate);
     };
   }, [user?.uid]);
 
