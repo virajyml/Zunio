@@ -38,10 +38,10 @@ export const HeroCampaignCard: React.FC<HeroCampaignCardProps> = ({ featuredTrac
             </div>
             <div>
               <div className="text-xs md:text-sm font-bold text-white tracking-tight leading-none font-['Plus_Jakarta_Sans']">
-                Holiday Sessions at Full Volume
+                {featuredTrack?.title || 'Last Christmas'}
               </div>
               <div className="text-xs text-[#8F8F99] mt-1">
-                Featured Playlist
+                {featuredTrack?.artist || 'Wham!'} • Holiday Playlist
               </div>
             </div>
           </div>

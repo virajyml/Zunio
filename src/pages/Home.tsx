@@ -7,7 +7,7 @@ import { musicEngine } from '@/services/musicEngine';
 import { dbService } from '@/services/dbService';
 import { useAuth } from '@/context/AuthContext';
 import { useAudioEngine } from '@/context/AudioEngineContext';
-import type { Shelf as ShelfType, HistoryEntry } from '@/types/music';
+import type { Shelf as ShelfType, HistoryEntry, Track } from '@/types/music';
 
 interface HomeProps {
   onSelectArtist?: (artistName: string) => void;
@@ -17,6 +17,7 @@ interface HomeProps {
 
 export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onShowAll }) => {
   const [shelves, setShelves] = useState<ShelfType[]>([]);
+  const [heroTrack, setHeroTrack] = useState<Track | undefined>(undefined);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
@@ -37,6 +38,15 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
         if (!isCancelled) setLoading(false);
       });
 
+    musicEngine
+      .searchTracks('Last Christmas Wham', 1, 2)
+      .then((res) => {
+        if (!isCancelled && res.length > 0) {
+          setHeroTrack(res[0]);
+        }
+      })
+      .catch(() => {});
+
     const unsubHistory = dbService.subscribeHistory(user?.uid || 'local_guest', (entries) => {
       if (!isCancelled) setHistory(entries);
     });
@@ -47,7 +57,7 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
     };
   }, [user?.uid]);
 
-  const featuredTrack = shelves[0]?.items?.[0] as any;
+  const featuredTrack = heroTrack || (shelves[0]?.items?.[0] as Track | undefined);
   const topHitsShelf = shelves.find((s) => s.id === 'trending-now');
   const englishGoatsShelf = shelves.find((s) => s.id === 'english-goats');
   const vibeShelf = shelves.find((s) => s.id === 'vibe-match');
@@ -61,7 +71,7 @@ export const Home: React.FC<HomeProps> = ({ onSelectArtist, onSelectGenre, onSho
         onPlay={(track) => {
           const toPlay = track || featuredTrack;
           if (toPlay) {
-            playTrack(toPlay, shelves[0]?.items as any);
+            playTrack(toPlay, [toPlay, ...((shelves[0]?.items as Track[]) || [])]);
           }
         }}
       />
