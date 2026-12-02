@@ -221,12 +221,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const activeWords = activeLine ? activeLine.text.split(/\s+/).filter(Boolean) : [];
 
   return (
-    <div
-      className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300"
-      style={{
-        boxShadow: `inset 0 0 0 3px ${glowColor}, inset 0 0 36px ${glowColor}`,
-      }}
-    >
+    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
       {/* Dynamic Song-Matched Living Mesh Backdrop */}
       {currentTrack.artworkUrl && (
         <>
@@ -249,6 +244,16 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
         </>
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/80 pointer-events-none" />
+
+      {/* Funky Screen-Edge Neon Glow Outline Overlay (Rendered ABOVE backdrop so it is always visible like Image 2) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 transition-all duration-700"
+        style={{
+          border: `3px solid ${glowColor}`,
+          boxShadow: `inset 0 0 38px ${glowColor}, inset 0 0 10px ${glowColor}`,
+        }}
+      />
 
       {/* Top Bar */}
       <div className="relative z-10 px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between shrink-0">
@@ -308,18 +313,18 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
       {/* STAGE CENTER */}
       <div className="relative z-10 flex-1 max-w-5xl mx-auto w-full px-6 flex flex-col items-center justify-center min-h-0">
-        {/* VIEW 1: CENTERED ARTWORK & GLOW (Image 2 style) */}
+        {/* VIEW 1: CENTERED ARTWORK + LIVE KINETIC LYRICS (Images 1 & 2 combined!) */}
         {viewMode === 'center' && (
-          <div className="flex flex-col items-center text-center w-full max-w-md animate-in fade-in duration-300">
+          <div className="flex flex-col items-center text-center w-full max-w-2xl animate-in fade-in duration-300">
             <div
-              className={`w-64 h-64 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] rounded-2xl overflow-hidden border border-white/15 mb-6 transition-all duration-500 ease-out ${
+              className={`w-56 h-56 sm:w-72 sm:h-72 md:w-[300px] md:h-[300px] rounded-2xl overflow-hidden border border-white/15 mb-5 transition-all duration-500 ease-out ${
                 isPlaying
                   ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.8)]'
                   : 'scale-[0.93] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.55)]'
               }`}
               style={{
                 boxShadow: isPlaying
-                  ? `0 24px 70px rgba(0,0,0,0.75), 0 0 40px ${glowColor}40`
+                  ? `0 24px 70px rgba(0,0,0,0.75), 0 0 42px ${glowColor}55`
                   : undefined,
               }}
             >
@@ -330,14 +335,14 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-center gap-3 w-full px-2">
+            <div className="flex items-center justify-center gap-3 w-full max-w-md px-2">
               <div className="min-w-0">
-                <h1 className="text-2xl sm:text-3xl font-black text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
+                <h1 className="text-xl sm:text-2xl font-black text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
                   {currentTrack.title}
                 </h1>
                 <button
                   onClick={handleArtistClick}
-                  className="text-sm sm:text-base text-white/70 hover:text-white hover:underline truncate mt-0.5 block mx-auto"
+                  className="text-xs sm:text-sm text-white/70 hover:text-white hover:underline truncate mt-0.5 block mx-auto"
                 >
                   {currentTrack.artist}
                 </button>
@@ -354,6 +359,40 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 />
               </button>
             </div>
+
+            {/* Live Kinetic Typography Lyric Strip right below the artwork */}
+            {lyricsData?.synced && activeLine && (
+              <div
+                key={`center_${activeLyricIndex}_${activeLine.timeMs}`}
+                onClick={() => setViewMode('kinetic')}
+                className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 cursor-pointer px-4 min-h-[48px]"
+                title="Tap for full Kinetic Stage"
+              >
+                {activeWords.map((word, wIdx) => {
+                  const isHeroWord = wIdx === 0 || (activeWords.length > 3 && wIdx === activeWords.length - 1);
+                  return (
+                    <span
+                      key={`${wIdx}_${word}`}
+                      style={{
+                        animationDelay: `${wIdx * 45}ms`,
+                        backgroundColor: isHeroWord ? glowColor : 'transparent',
+                        color: '#FFFFFF',
+                        textShadow: isHeroWord
+                          ? '0 2px 8px rgba(0,0,0,0.45)'
+                          : `0 4px 18px ${glowColor}99`,
+                      }}
+                      className={`animate-kinetic-word font-['Plus_Jakarta_Sans'] font-black tracking-tight leading-none ${
+                        isHeroWord
+                          ? 'px-2.5 py-1 rounded-md text-xl sm:text-2xl md:text-3xl shadow-lg'
+                          : 'text-xl sm:text-2xl md:text-3xl'
+                      }`}
+                    >
+                      {word}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
