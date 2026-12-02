@@ -86,7 +86,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
   }
 
   return (
-    <div className="fixed top-0 right-0 bottom-[72px] w-96 bg-[#09090B]/98 border-l border-[#1F1F23] backdrop-blur-2xl z-40 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+    <div className="fixed top-0 right-0 bottom-0 md:bottom-[72px] w-full sm:w-96 bg-[#09090B]/98 border-l border-[#1F1F23] backdrop-blur-2xl z-[70] flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
       {/* Header & Tabs */}
       <div className="p-4 border-b border-[#1F1F23] flex items-center justify-between">
         <div className="flex items-center gap-1 bg-[#121214] p-1 rounded-xl border border-[#27272A]/60">

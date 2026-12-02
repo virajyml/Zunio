@@ -161,6 +161,10 @@ export const App: React.FC = () => {
         isOpen={isFullscreen}
         onClose={() => setIsFullscreen(false)}
         onSelectArtist={handleSelectArtist}
+        onOpenQueue={() => {
+          setDrawerDefaultTab('queue');
+          setIsQueueOpen(true);
+        }}
       />
 
       {/* 6. Mobile Experience (< 768px) */}

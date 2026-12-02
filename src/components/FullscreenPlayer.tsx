@@ -14,9 +14,15 @@ import {
   Mic2,
   AlignLeft,
   Sparkles,
+  ListMusic,
+  ListPlus,
+  Plus,
+  Check,
+  X,
 } from 'lucide-react';
 import { useAudioEngine } from '@/context/AudioEngineContext';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/components/Toast';
 import { lyricsService } from '@/services/lyricsService';
 import { formatDuration } from '@/utils/formatters';
 import type { LyricsData } from '@/types/music';
@@ -25,6 +31,7 @@ interface FullscreenPlayerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectArtist?: (artistName: string) => void;
+  onOpenQueue?: () => void;
 }
 
 // Vibrant fallback palette if image CORS blocks canvas sampling
@@ -50,6 +57,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   isOpen,
   onClose,
   onSelectArtist,
+  onOpenQueue,
 }) => {
   const {
     currentTrack,
@@ -69,12 +77,16 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
     isMuted,
     toggleMute,
     quality,
+    queue,
   } = useAudioEngine();
 
-  const { likedSongIds, toggleLike } = useAuth();
+  const { likedSongIds, toggleLike, playlists, addTrackToPlaylist, createPlaylist } = useAuth();
+  const { showToast } = useToast();
   const [lyricsData, setLyricsData] = useState<LyricsData | null>(null);
   const [viewMode, setViewMode] = useState<'center' | 'kinetic' | 'scroll'>('center');
   const [glowColor, setGlowColor] = useState<string>('#0033FF');
+  const [showPlaylistSheet, setShowPlaylistSheet] = useState(false);
+  const [newPlName, setNewPlName] = useState('');
   const activeLineRef = useRef<HTMLParagraphElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
@@ -347,17 +359,26 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                   {currentTrack.artist}
                 </button>
               </div>
-              <button
-                onClick={() => toggleLike(currentTrack)}
-                className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors shrink-0"
-                title={isLiked ? 'Unlike' : 'Like'}
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
-                  }`}
-                />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={() => toggleLike(currentTrack)}
+                  className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors"
+                  title={isLiked ? 'Unlike' : 'Like'}
+                >
+                  <Heart
+                    className={`w-5 h-5 ${
+                      isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
+                    }`}
+                  />
+                </button>
+                <button
+                  onClick={() => setShowPlaylistSheet(true)}
+                  className="p-2 text-white/70 hover:text-white transition-colors"
+                  title="Add to Playlist"
+                >
+                  <ListPlus className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Live Kinetic Typography Lyric Strip right below the artwork */}
@@ -567,6 +588,29 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             {repeatMode === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
           </button>
 
+          {onOpenQueue && (
+            <button
+              onClick={onOpenQueue}
+              className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors"
+              title="View Up Next Queue"
+            >
+              <ListMusic className="w-4 h-4" />
+              {queue.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">
+                  {queue.length}
+                </span>
+              )}
+            </button>
+          )}
+
+          <button
+            onClick={() => setShowPlaylistSheet(true)}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors"
+            title="Save to Playlist"
+          >
+            <ListPlus className="w-4 h-4" />
+          </button>
+
           <div className="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l border-white/15">
             <button onClick={toggleMute} className="text-white/70 hover:text-white">
               {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -583,6 +627,110 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           </div>
         </div>
       </div>
+      {/* Non-intrusive Add-to-Playlist Bottom Sheet Overlay (never interrupts playback) */}
+      {showPlaylistSheet && (
+        <div
+          onClick={() => setShowPlaylistSheet(false)}
+          className="fixed inset-0 z-[65] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-[#141418] border border-white/10 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div className="min-w-0 pr-3">
+                <h3 className="text-base font-bold text-white font-['Plus_Jakarta_Sans']">
+                  Add to playlist
+                </h3>
+                <p className="text-xs text-[#8F8F99] truncate">
+                  {currentTrack.title} • {currentTrack.artist}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowPlaylistSheet(false)}
+                className="p-1.5 rounded-full text-[#8F8F99] hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quick Inline New Playlist */}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const name = newPlName.trim();
+                if (!name) return;
+                const pl = await createPlaylist(name);
+                await addTrackToPlaylist(pl.id, currentTrack);
+                setNewPlName('');
+                setShowPlaylistSheet(false);
+                showToast(`Saved to "${pl.name}"`, 'success');
+              }}
+              className="flex items-center gap-2 bg-[#1C1C22] rounded-xl px-3 py-2 border border-white/10"
+            >
+              <Plus className="w-4 h-4 text-[#8F8F99] shrink-0" />
+              <input
+                type="text"
+                value={newPlName}
+                onChange={(e) => setNewPlName(e.target.value)}
+                placeholder="New playlist name..."
+                className="flex-1 bg-transparent text-xs text-white placeholder-[#8F8F99] focus:outline-none"
+              />
+              {newPlName.trim() && (
+                <button
+                  type="submit"
+                  className="px-3 py-1 rounded-full bg-white text-black text-[11px] font-bold"
+                >
+                  Create & Add
+                </button>
+              )}
+            </form>
+
+            {/* Existing Playlists */}
+            <div className="max-h-60 overflow-y-auto space-y-1.5 scrollbar-none">
+              {playlists.length === 0 ? (
+                <p className="text-xs text-[#8F8F99] text-center py-4">
+                  Type a name above to create your first playlist.
+                </p>
+              ) : (
+                playlists.map((pl) => {
+                  const alreadyIn = (pl.tracks || []).some((t) => t.id === currentTrack.id);
+                  return (
+                    <button
+                      key={pl.id}
+                      onClick={async () => {
+                        if (!alreadyIn) {
+                          await addTrackToPlaylist(pl.id, currentTrack);
+                          showToast(`Added to "${pl.name}"`, 'success');
+                        }
+                        setShowPlaylistSheet(false);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left"
+                    >
+                      <div className="min-w-0 pr-3">
+                        <div className="text-sm font-semibold text-white truncate">
+                          {pl.name}
+                        </div>
+                        <div className="text-[11px] text-[#8F8F99]">
+                          {pl.trackCount ?? pl.tracks?.length ?? 0} songs
+                        </div>
+                      </div>
+                      {alreadyIn ? (
+                        <span className="flex items-center gap-1 text-xs font-semibold text-[#99FFE4]">
+                          <Check className="w-4 h-4" />
+                          Added
+                        </span>
+                      ) : (
+                        <Plus className="w-4 h-4 text-white/70 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

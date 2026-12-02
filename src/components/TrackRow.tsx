@@ -158,15 +158,15 @@ export const TrackRow: React.FC<TrackRowProps> = ({
           {formatDuration(track.duration)}
         </span>
 
-        {/* Dropdown Menu */}
+        {/* Dropdown Menu (always visible on mobile touchscreens, hover-revealed on desktop) */}
         <div className="relative">
           <button
             onClick={(e) => {
               e.stopPropagation();
               setShowMenu((prev) => !prev);
             }}
-            className="p-1.5 text-[#8F8F99] hover:text-[#F4F4F5] opacity-0 group-hover:opacity-100 transition-opacity"
-            title="Options"
+            className="p-1.5 text-[#8F8F99] hover:text-[#F4F4F5] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+            title="Add to Queue or Playlist"
           >
             <MoreHorizontal className="w-4 h-4" />
           </button>
@@ -174,14 +174,14 @@ export const TrackRow: React.FC<TrackRowProps> = ({
           {showMenu && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-full mt-1 w-48 bg-[#171717] border border-[#27272A] rounded-xl p-1.5 shadow-2xl z-50 text-xs animate-in fade-in duration-150"
+              className="absolute right-0 top-full mt-1 w-52 bg-[#17171A] border border-[#27272A] rounded-xl p-1.5 shadow-2xl z-50 text-xs animate-in fade-in duration-150"
             >
               <button
                 onClick={handleAddToQueue}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#F4F4F5] hover:bg-[#202020] text-left"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#F4F4F5] hover:bg-white/10 text-left"
               >
-                <ListPlus className="w-3.5 h-3.5 text-[#0033FF]" />
-                <span>Play Next in Queue</span>
+                <ListPlus className="w-3.5 h-3.5 text-[#99FFE4]" />
+                <span>Add to Queue</span>
               </button>
 
               {onRemoveFromPlaylist && (
