@@ -10,12 +10,14 @@ import { Library } from '@/pages/Library';
 import { LikedSongs } from '@/pages/LikedSongs';
 import { PlaylistDetail } from '@/pages/PlaylistDetail';
 import { ArtistDetail } from '@/pages/ArtistDetail';
+import { AlbumDetail } from '@/pages/AlbumDetail';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 export const App: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'library' | 'liked' | 'playlist' | 'artist'>('home');
+  const [currentTab, setCurrentTab] = useState<'home' | 'search' | 'library' | 'liked' | 'playlist' | 'artist' | 'album'>('home');
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [activeArtistName, setActiveArtistName] = useState<string>('The Weeknd');
+  const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);
   const [searchInitialQuery, setSearchInitialQuery] = useState<string>('');
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isLyricsOpen, setIsLyricsOpen] = useState(false);
@@ -42,6 +44,11 @@ export const App: React.FC = () => {
   const handleSelectArtist = (artistName: string) => {
     setActiveArtistName(artistName);
     setCurrentTab('artist');
+  };
+
+  const handleSelectAlbum = (albumId: string) => {
+    setActiveAlbumId(albumId);
+    setCurrentTab('album');
   };
 
   const handleSelectGenre = (genreName: string) => {
@@ -93,6 +100,7 @@ export const App: React.FC = () => {
           <Search
             initialQuery={searchInitialQuery}
             onSelectArtist={handleSelectArtist}
+            onSelectAlbum={handleSelectAlbum}
           />
         )}
         {currentTab === 'library' && (
@@ -115,7 +123,16 @@ export const App: React.FC = () => {
           <ArtistDetail
             artistName={activeArtistName}
             onSelectArtist={handleSelectArtist}
+            onSelectAlbum={handleSelectAlbum}
             onNavigateBack={() => setCurrentTab('home')}
+          />
+        )}
+        {currentTab === 'album' && activeAlbumId && (
+          <AlbumDetail
+            albumId={activeAlbumId}
+            onSelectArtist={handleSelectArtist}
+            onSelectAlbum={handleSelectAlbum}
+            onNavigateBack={() => setCurrentTab('artist')}
           />
         )}
       </main>

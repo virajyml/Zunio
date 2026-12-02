@@ -11,6 +11,7 @@ interface TrackRowProps {
   index: number;
   playlistContext?: Track[];
   onSelectArtist?: (artistName: string) => void;
+  onSelectAlbum?: (albumId: string) => void;
   onRemoveFromPlaylist?: () => void;
 }
 
@@ -19,6 +20,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   index,
   playlistContext,
   onSelectArtist,
+  onSelectAlbum,
   onRemoveFromPlaylist,
 }) => {
   const { currentTrack, isPlaying, playTrack, togglePlayPause, addToQueue } = useAudioEngine();
@@ -123,8 +125,18 @@ export const TrackRow: React.FC<TrackRowProps> = ({
         </div>
       </div>
 
-      {/* Album name */}
-      <div className="hidden md:block w-1/3 min-w-0 text-xs text-[#8F8F99] truncate pr-4">
+      {/* Album name (clickable when albumId is available) */}
+      <div
+        onClick={(e) => {
+          if (onSelectAlbum && track.albumId) {
+            e.stopPropagation();
+            onSelectAlbum(track.albumId);
+          }
+        }}
+        className={`hidden md:block w-1/3 min-w-0 text-xs text-[#8F8F99] truncate pr-4 ${
+          onSelectAlbum && track.albumId ? 'hover:text-white hover:underline cursor-pointer' : ''
+        }`}
+      >
         {track.album}
       </div>
 

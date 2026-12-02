@@ -9,6 +9,7 @@ import type { Track } from '@/types/music';
 interface SearchProps {
   initialQuery?: string;
   onSelectArtist?: (artistName: string) => void;
+  onSelectAlbum?: (albumId: string) => void;
 }
 
 interface BrowseCategory {
@@ -49,7 +50,7 @@ const POPULAR_ARTISTS = [
   { name: 'Eminem', image: 'https://c.saavncdn.com/artists/Eminem_003_20240403152835_500x500.jpg' },
 ];
 
-export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtist }) => {
+export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtist, onSelectAlbum }) => {
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<Track[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -264,6 +265,7 @@ export const Search: React.FC<SearchProps> = ({ initialQuery = '', onSelectArtis
                       index={idx}
                       playlistContext={results}
                       onSelectArtist={onSelectArtist}
+                      onSelectAlbum={onSelectAlbum}
                     />
                   ))}
                 </div>
