@@ -18,23 +18,23 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex flex-col">
-      {/* Floating Apple-style Frosted Mini-Player */}
+      {/* Floating Pure Black Mobile Mini-Player */}
       {currentTrack && (
         <div
           onClick={onOpenFullscreen}
-          className="relative mx-3 mb-2 px-3 py-2 rounded-2xl bg-[#141418]/90 border border-white/10 backdrop-blur-2xl flex items-center justify-between shadow-[0_12px_32px_rgba(0,0,0,0.65)] cursor-pointer overflow-hidden active:scale-[0.99] transition-transform"
+          className="relative mx-3 mb-2 px-3.5 py-2.5 rounded-2xl bg-black border border-white/10 flex items-center justify-between shadow-[0_12px_32px_rgba(0,0,0,0.8)] cursor-pointer overflow-hidden active:scale-[0.99] transition-transform"
         >
           <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
             <img
               src={currentTrack.artworkUrl || '/favicon.svg'}
               alt={currentTrack.title}
-              className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#1C1C20]"
+              className="w-11 h-11 rounded-lg object-cover shrink-0 bg-[#141416]"
             />
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">
+              <div className="text-sm font-semibold text-white truncate">
                 {currentTrack.title}
               </div>
-              <div className="text-[11px] text-[#8F8F99] truncate">
+              <div className="text-xs text-[#8F8F99] truncate">
                 {currentTrack.artist}
               </div>
             </div>
