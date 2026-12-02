@@ -234,53 +234,39 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const activeWords = activeLine ? activeLine.text.split(/\s+/).filter(Boolean) : [];
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#09090B] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
-      {/* Dynamic Song-Matched Living Mesh Backdrop */}
-      {currentTrack.artworkUrl && (
-        <>
-          <div
-            className="absolute inset-0 opacity-75 filter blur-[95px] saturate-150 pointer-events-none transition-all duration-1000 animate-float-slow"
-            style={{
-              backgroundImage: `url(${currentTrack.artworkUrl})`,
-              backgroundPosition: 'center',
-              backgroundSize: 'cover',
-            }}
-          />
-          <div
-            className="absolute -inset-24 opacity-45 filter blur-[130px] saturate-200 pointer-events-none transition-all duration-1000 animate-float-slow-reverse"
-            style={{
-              backgroundImage: `url(${currentTrack.artworkUrl})`,
-              backgroundPosition: 'bottom right',
-              backgroundSize: 'cover',
-            }}
-          />
-        </>
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/80 pointer-events-none" />
+    <div className="fixed inset-0 z-[60] bg-[#050507] flex flex-col justify-between overflow-hidden select-none animate-in fade-in duration-300">
+      {/* Focused Radial Ambient Spotlight behind Artwork (Deep Obsidian edges so outline pops cleanly) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-all duration-1000"
+        style={{
+          background: `radial-gradient(circle at 50% 42%, ${glowColor}38 0%, ${glowColor}14 32%, #050507 72%)`,
+        }}
+      />
 
-      {/* Funky Screen-Edge Neon Glow Outline Overlay (Rendered ABOVE backdrop so it is always visible like Image 2) */}
+      {/* Funky Screen-Edge Neon Glow Outline Overlay */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-30 transition-all duration-700"
         style={{
           border: `3px solid ${glowColor}`,
-          boxShadow: `inset 0 0 38px ${glowColor}, inset 0 0 10px ${glowColor}`,
+          boxShadow: `inset 0 0 36px ${glowColor}, inset 0 0 10px ${glowColor}`,
         }}
       />
 
-      {/* Top Bar */}
-      <div className="relative z-10 px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2.5">
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-white/80 bg-white/10">
+      {/* Top Bar (Clean & Uncluttered) */}
+      <div className="relative z-10 px-4 sm:px-8 pt-4 sm:pt-5 pb-2 flex items-center justify-between shrink-0">
+        <div className="hidden sm:flex items-center gap-2.5">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-white/75 bg-white/10">
             {quality.toUpperCase()}
           </span>
-          <span className="text-xs text-white/70 font-medium hidden sm:inline">
+          <span className="text-xs text-white/60 font-medium">
             Clox Stage
           </span>
         </div>
 
-        {/* Mode Switcher: Center Art / Kinetic Lyrics / Scroll Lyrics */}
-        <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-xl p-1 rounded-full border border-white/10">
+        {/* Mode Switcher: Player / Kinetic / Lyrics */}
+        <div className="flex items-center gap-1 bg-white/5 backdrop-blur-xl p-1 rounded-full border border-white/10 mx-auto sm:mx-0">
           <button
             onClick={() => setViewMode('center')}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
@@ -301,7 +287,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 : 'text-white/75 hover:text-white'
             }`}
           >
-            <WorkflowIcon ref={workflowIconRef} size={14} />
+            <WorkflowIcon ref={workflowIconRef} size={13} />
             <span>Kinetic</span>
           </button>
           <button
@@ -317,104 +303,150 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           </button>
         </div>
 
-        <button
-          onClick={onClose}
-          className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-          title="Exit Fullscreen (Esc)"
-        >
-          <Minimize2 className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-2">
+          {onOpenQueue && (
+            <button
+              onClick={onOpenQueue}
+              className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              title="View Up Next Queue"
+            >
+              <ListMusic className="w-4 h-4" />
+              {queue.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">
+                  {queue.length}
+                </span>
+              )}
+            </button>
+          )}
+
+          <button
+            onClick={onClose}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            title="Exit Fullscreen (Esc)"
+          >
+            <Minimize2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* STAGE CENTER */}
-      <div className="relative z-10 flex-1 max-w-5xl mx-auto w-full px-6 flex flex-col items-center justify-center min-h-0">
-        {/* VIEW 1: CENTERED ARTWORK + LIVE KINETIC LYRICS (Images 1 & 2 combined!) */}
+      <div className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 flex flex-col items-center justify-center min-h-0">
+        {/* VIEW 1: PLAYER VIEW — Desktop: Pic Left + Kinetic Lyrics Right | Mobile: Clean Centered Artwork */}
         {viewMode === 'center' && (
-          <div className="flex flex-col items-center text-center w-full max-w-2xl animate-in fade-in duration-300">
+          <div
+            className={`w-full flex flex-col ${
+              lyricsData?.synced && activeLine ? 'md:grid md:grid-cols-12 md:gap-10 md:items-center' : 'items-center'
+            } animate-in fade-in duration-300`}
+          >
+            {/* Left / Center: Artwork + Title + Like & Add to Playlist */}
             <div
-              className={`w-56 h-56 sm:w-72 sm:h-72 md:w-[300px] md:h-[300px] rounded-2xl overflow-hidden border border-white/15 mb-5 transition-all duration-500 ease-out ${
-                isPlaying
-                  ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.8)]'
-                  : 'scale-[0.93] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.55)]'
+              className={`flex flex-col items-center text-center ${
+                lyricsData?.synced && activeLine ? 'md:col-span-6' : 'w-full max-w-md'
               }`}
-              style={{
-                boxShadow: isPlaying
-                  ? `0 24px 70px rgba(0,0,0,0.75), 0 0 42px ${glowColor}55`
-                  : undefined,
-              }}
             >
-              <img
-                src={currentTrack.artworkUrl || '/favicon.svg'}
-                alt={currentTrack.title}
-                className="w-full h-full object-cover"
-              />
+              <div
+                className={`w-60 h-60 sm:w-72 sm:h-72 md:w-[320px] md:h-[320px] rounded-2xl overflow-hidden border border-white/15 mb-5 transition-all duration-500 ease-out ${
+                  isPlaying
+                    ? 'scale-100 shadow-[0_30px_80px_rgba(0,0,0,0.85)]'
+                    : 'scale-[0.94] opacity-90 shadow-[0_14px_35px_rgba(0,0,0,0.6)]'
+                }`}
+                style={{
+                  boxShadow: isPlaying
+                    ? `0 24px 70px rgba(0,0,0,0.8), 0 0 48px ${glowColor}50`
+                    : undefined,
+                }}
+              >
+                <img
+                  src={currentTrack.artworkUrl || '/favicon.svg'}
+                  alt={currentTrack.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="flex items-center justify-center gap-3 w-full max-w-sm px-2">
+                <div className="min-w-0 text-center">
+                  <h1 className="text-xl sm:text-2xl font-black text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
+                    {currentTrack.title}
+                  </h1>
+                  <button
+                    onClick={handleArtistClick}
+                    className="text-xs sm:text-sm text-white/65 hover:text-white hover:underline truncate mt-0.5 block mx-auto"
+                  >
+                    {currentTrack.artist}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    onClick={() => toggleLike(currentTrack)}
+                    className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors"
+                    title={isLiked ? 'Unlike' : 'Like'}
+                  >
+                    <Heart
+                      className={`w-5 h-5 ${
+                        isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
+                      }`}
+                    />
+                  </button>
+                  <button
+                    onClick={() => setShowPlaylistSheet(true)}
+                    className="p-2 text-white/70 hover:text-white transition-colors"
+                    title="Add to Playlist"
+                  >
+                    <ListPlus className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center justify-center gap-3 w-full max-w-md px-2">
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-black text-white truncate tracking-tight font-['Plus_Jakarta_Sans']">
-                  {currentTrack.title}
-                </h1>
-                <button
-                  onClick={handleArtistClick}
-                  className="text-xs sm:text-sm text-white/70 hover:text-white hover:underline truncate mt-0.5 block mx-auto"
-                >
-                  {currentTrack.artist}
-                </button>
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  onClick={() => toggleLike(currentTrack)}
-                  className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors"
-                  title={isLiked ? 'Unlike' : 'Like'}
-                >
-                  <Heart
-                    className={`w-5 h-5 ${
-                      isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
-                    }`}
-                  />
-                </button>
-                <button
-                  onClick={() => setShowPlaylistSheet(true)}
-                  className="p-2 text-white/70 hover:text-white transition-colors"
-                  title="Add to Playlist"
-                >
-                  <ListPlus className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Live Kinetic Typography Lyric Strip right below the artwork */}
+            {/* Right Column (Desktop): Live Kinetic Typography Lyrics beside the Pic */}
             {lyricsData?.synced && activeLine && (
               <div
-                key={`center_${activeLyricIndex}_${activeLine.timeMs}`}
                 onClick={() => setViewMode('kinetic')}
-                className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 cursor-pointer px-4 min-h-[48px]"
-                title="Tap for full Kinetic Stage"
+                className="hidden md:flex md:col-span-6 flex-col items-start justify-center text-left space-y-5 cursor-pointer pl-4"
+                title="Click for full Kinetic Stage"
               >
-                {activeWords.map((word, wIdx) => {
-                  const isHeroWord = wIdx === 0 || (activeWords.length > 3 && wIdx === activeWords.length - 1);
-                  return (
-                    <span
-                      key={`${wIdx}_${word}`}
-                      style={{
-                        animationDelay: `${wIdx * 45}ms`,
-                        backgroundColor: isHeroWord ? glowColor : 'transparent',
-                        color: '#FFFFFF',
-                        textShadow: isHeroWord
-                          ? '0 2px 8px rgba(0,0,0,0.45)'
-                          : `0 4px 18px ${glowColor}99`,
-                      }}
-                      className={`animate-kinetic-word font-['Plus_Jakarta_Sans'] font-black tracking-tight leading-none ${
-                        isHeroWord
-                          ? 'px-2.5 py-1 rounded-md text-xl sm:text-2xl md:text-3xl shadow-lg'
-                          : 'text-xl sm:text-2xl md:text-3xl'
-                      }`}
-                    >
-                      {word}
-                    </span>
-                  );
-                })}
+                {prevLine && (
+                  <p className="text-base font-bold text-white/25 blur-[0.5px] line-clamp-1">
+                    {prevLine.text}
+                  </p>
+                )}
+
+                <div
+                  key={`side_${activeLyricIndex}_${activeLine.timeMs}`}
+                  className="flex flex-wrap items-center justify-start gap-x-3 gap-y-2.5"
+                >
+                  {activeWords.map((word, wIdx) => {
+                    const isHeroWord =
+                      wIdx === 0 || (activeWords.length > 3 && wIdx === activeWords.length - 1);
+                    return (
+                      <span
+                        key={`${wIdx}_${word}`}
+                        style={{
+                          animationDelay: `${wIdx * 50}ms`,
+                          backgroundColor: isHeroWord ? glowColor : 'transparent',
+                          color: '#FFFFFF',
+                          textShadow: isHeroWord
+                            ? '0 2px 10px rgba(0,0,0,0.45)'
+                            : `0 6px 26px ${glowColor}88`,
+                        }}
+                        className={`animate-kinetic-word font-['Plus_Jakarta_Sans'] font-black tracking-tight leading-none ${
+                          isHeroWord
+                            ? 'px-3.5 py-1.5 rounded-lg text-3xl lg:text-5xl shadow-xl'
+                            : 'text-3xl lg:text-5xl'
+                        }`}
+                      >
+                        {word}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {nextLine && (
+                  <p className="text-lg font-bold text-white/45 line-clamp-1">
+                    {nextLine.text}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -589,29 +621,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             title="Repeat"
           >
             {repeatMode === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
-          </button>
-
-          {onOpenQueue && (
-            <button
-              onClick={onOpenQueue}
-              className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors"
-              title="View Up Next Queue"
-            >
-              <ListMusic className="w-4 h-4" />
-              {queue.length > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">
-                  {queue.length}
-                </span>
-              )}
-            </button>
-          )}
-
-          <button
-            onClick={() => setShowPlaylistSheet(true)}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors"
-            title="Save to Playlist"
-          >
-            <ListPlus className="w-4 h-4" />
           </button>
 
           <div className="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l border-white/15">
