@@ -17,7 +17,7 @@ export const HeroCampaignCard: React.FC<HeroCampaignCardProps> = ({ featuredTrac
       {/* Left Column: Full-Bleed High-Res Atmospheric Photography (Matching User Screenshot) */}
       <div className="relative w-full md:w-5/12 h-56 md:h-72 lg:h-80 shrink-0 overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1543257580-7269da773bf5?w=1000&auto=format&fit=crop&q=80"
+          src="/hero-christmas.jpg"
           alt="Warm Festive & Holiday Atmosphere"
           className="w-full h-full object-cover"
         />
