@@ -232,7 +232,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({
           <button
             onClick={handleDelete}
             title="Delete Playlist"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#8F8F99] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#8F8F99] hover:text-white hover:bg-white/10 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
             <span className="hidden sm:inline">Delete playlist</span>
@@ -343,7 +343,7 @@ export const PlaylistDetail: React.FC<PlaylistDetailProps> = ({
                       }}
                       className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
                         alreadyAdded
-                          ? 'bg-white/10 text-[#99FFE4] hover:bg-rose-500/20 hover:text-rose-300'
+                          ? 'bg-white/10 text-[#99FFE4] hover:bg-white/20 hover:text-white'
                           : 'border border-zinc-600 hover:border-white text-white hover:scale-105 active:scale-95'
                       }`}
                     >

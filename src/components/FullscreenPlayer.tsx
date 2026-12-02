@@ -204,11 +204,11 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             </div>
             <button
               onClick={() => toggleLike(currentTrack)}
-              className="p-2 text-white/70 hover:text-rose-500 transition-colors shrink-0"
+              className="p-2 text-white/70 hover:text-[#99FFE4] transition-colors shrink-0"
             >
               <Heart
                 className={`w-6 h-6 ${
-                  isLiked ? 'fill-rose-500 text-rose-500' : ''
+                  isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
                 }`}
               />
             </button>

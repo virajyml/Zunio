@@ -33,8 +33,8 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({ onSelectArtist }) => {
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-200">
       {/* Header */}
       <div className="flex flex-col md:flex-row items-center md:items-end gap-6 bg-[#101010] p-6 md:p-8 rounded-3xl border border-[#27272A]">
-        <div className="w-40 h-40 md:w-52 md:h-52 rounded-2xl bg-[#171717] border border-[#27272A] flex items-center justify-center shadow-xl shrink-0">
-          <Heart className="w-16 h-16 text-rose-500 fill-rose-500" />
+        <div className="w-40 h-40 md:w-52 md:h-52 rounded-2xl bg-[#0033FF]/15 border border-[#0033FF]/30 flex items-center justify-center shadow-xl shrink-0">
+          <Heart className="w-16 h-16 text-[#99FFE4] fill-[#99FFE4]" />
         </div>
 
         <div className="space-y-3 text-center md:text-left">

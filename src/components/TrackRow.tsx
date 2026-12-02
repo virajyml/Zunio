@@ -134,8 +134,8 @@ export const TrackRow: React.FC<TrackRowProps> = ({
           onClick={handleLike}
           className={`p-1.5 transition-colors ${
             isLiked
-              ? 'text-rose-500'
-              : 'text-[#8F8F99] opacity-0 group-hover:opacity-100 hover:text-rose-400'
+              ? 'text-[#99FFE4]'
+              : 'text-[#8F8F99] opacity-0 group-hover:opacity-100 hover:text-white'
           }`}
           title={isLiked ? 'Unlike' : 'Like'}
         >
@@ -179,7 +179,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                     setShowMenu(false);
                     onRemoveFromPlaylist();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-rose-400 hover:bg-rose-500/10 text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#8F8F99] hover:text-white hover:bg-white/10 text-left"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove from this playlist</span>

@@ -285,11 +285,11 @@ export const ArtistDetail: React.FC<ArtistDetailProps> = ({
                       }}
                       className={`p-1.5 transition-colors ${
                         liked
-                          ? 'text-rose-500 fill-rose-500'
+                          ? 'text-[#99FFE4] fill-[#99FFE4]'
                           : 'text-[#8F8F99] opacity-0 group-hover:opacity-100 hover:text-white'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${liked ? 'fill-rose-500' : ''}`} />
+                      <Heart className={`w-4 h-4 ${liked ? 'fill-[#99FFE4]' : ''}`} />
                     </button>
                     <span className="text-xs text-[#8F8F99] font-mono tabular-nums w-10 text-right">
                       {formatDuration(track.duration)}

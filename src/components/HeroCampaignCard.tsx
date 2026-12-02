@@ -29,7 +29,7 @@ export const HeroCampaignCard: React.FC<HeroCampaignCardProps> = ({ featuredTrac
         {/* Top Meta Bar + Dismiss Button */}
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-md overflow-hidden bg-red-900/60 border border-white/10 shrink-0 shadow-sm flex items-center justify-center">
+            <div className="w-8 h-8 rounded-md overflow-hidden bg-[#18181B] border border-white/10 shrink-0 shadow-sm flex items-center justify-center">
               <img
                 src={featuredTrack?.artworkUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100&auto=format&fit=crop&q=80'}
                 alt="Thumbnail"

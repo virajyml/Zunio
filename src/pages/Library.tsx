@@ -156,12 +156,12 @@ export const Library: React.FC<LibraryProps> = ({
       {(filter === 'all' || filter === 'liked') && (
         <div
           onClick={onSelectLiked}
-          className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#271249] via-[#16102A] to-[#0E0E14] border border-white/10 p-6 md:p-8 cursor-pointer shadow-xl group transition-colors hover:border-white/20"
+          className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0022AA]/45 via-[#0C132E] to-[#0E0E14] border border-white/10 p-6 md:p-8 cursor-pointer shadow-xl group transition-colors hover:border-white/20"
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
             <div className="space-y-3 max-w-xl">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
-                <Heart className="w-5 h-5 fill-white" />
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0033FF] to-[#0A1E6E] flex items-center justify-center text-[#99FFE4] shadow-lg border border-white/10">
+                <Heart className="w-5 h-5 fill-[#99FFE4]" />
               </div>
 
               <div>

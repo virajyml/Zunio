@@ -1,4 +1,4 @@
-const PREFIX = 'zunio_';
+const PREFIX = 'clox_';
 
 export const storage = {
   get<T>(key: string, defaultValue: T): T {

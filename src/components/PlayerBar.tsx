@@ -95,7 +95,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   };
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 h-[72px] bg-[#141416]/85 backdrop-blur-2xl border-t border-white/[0.08] z-40 px-5 flex items-center justify-between select-none">
+    <footer className="fixed bottom-0 left-0 right-0 h-[72px] bg-black border-t border-[#18181B] z-40 px-5 flex items-center justify-between select-none">
       {/* LEFT: Track Info */}
       <div className="flex items-center gap-3 w-[30%] min-w-0">
         {currentTrack ? (
@@ -126,7 +126,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             >
               <Heart
                 className={`w-4 h-4 transition-colors ${
-                  isLiked ? 'fill-rose-500 text-rose-500' : ''
+                  isLiked ? 'fill-[#99FFE4] text-[#99FFE4]' : ''
                 }`}
               />
             </button>
@@ -147,7 +147,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             onClick={toggleShuffle}
             title={isShuffled ? 'Shuffle Enabled' : 'Shuffle Disabled'}
             className={`p-1.5 rounded-lg transition-colors ${
-              isShuffled ? 'text-[#FA243C]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
+              isShuffled ? 'text-[#99FFE4]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
             }`}
           >
             <Shuffle className="w-4 h-4" />
@@ -192,7 +192,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             onClick={cycleRepeatMode}
             title={`Repeat: ${repeatMode.toUpperCase()}`}
             className={`p-1.5 rounded-lg transition-colors ${
-              repeatMode !== 'off' ? 'text-[#FA243C]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
+              repeatMode !== 'off' ? 'text-[#99FFE4]' : 'text-[#8F8F99] hover:text-[#F4F4F5]'
             }`}
           >
             {repeatMode === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
@@ -221,10 +221,10 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
               </div>
             )}
 
-            <div className="w-full h-1 bg-white/15 rounded-full relative">
+            <div className="w-full h-1 bg-[#27272A] rounded-full relative">
               <div
                 style={{ width: `${progressPercent}%` }}
-                className="h-1 bg-white group-hover:bg-[#FA243C] rounded-full relative transition-colors"
+                className="h-1 bg-white group-hover:bg-[#1DB954] rounded-full relative transition-colors"
               >
                 <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
@@ -299,7 +299,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             className="text-[#8F8F99] hover:text-[#F4F4F5] transition-colors"
           >
             {isMuted || volume === 0 ? (
-              <VolumeX className="w-4 h-4 text-rose-400" />
+              <VolumeX className="w-4 h-4 text-[#8F8F99]" />
             ) : volume < 0.5 ? (
               <Volume1 className="w-4 h-4" />
             ) : (

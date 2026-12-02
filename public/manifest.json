@@ -1,16 +1,17 @@
 {
-  "name": "Zunio",
-  "short_name": "Zunio",
-  "description": "Ultra-fast, zero-ad music streaming platform",
+  "name": "Clox",
+  "short_name": "Clox",
+  "description": "No Ads Just Music — Zero-ad, ultra-fast music streaming platform.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090B",
-  "theme_color": "#09090B",
+  "theme_color": "#0033FF",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

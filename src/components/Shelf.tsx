@@ -67,10 +67,10 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
         </div>
       </div>
 
-      {/* Horizontal Scroll Track (Apple Music clean transparent artwork cards) */}
+      {/* Horizontal Scroll Track (Snap-scroll on mobile, Freefy/Spotify framing) */}
       <div
         ref={scrollRef}
-        className="flex items-stretch gap-3.5 sm:gap-5 overflow-x-auto pb-3 scrollbar-none scroll-smooth snap-x snap-mandatory"
+        className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-3 scrollbar-none scroll-smooth snap-x snap-mandatory"
       >
         {tracks.map((track) => {
           const isCurrent = currentTrack?.id === track.id;
@@ -78,25 +78,22 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
             <div
               key={track.id}
               onClick={() => playTrack(track, tracks)}
-              className="group w-36 sm:w-44 md:w-48 shrink-0 snap-start cursor-pointer"
+              className="group w-36 sm:w-44 md:w-48 shrink-0 snap-start p-2.5 sm:p-3 rounded-lg bg-[#121214] hover:bg-[#18181C] border border-transparent hover:border-[#27272A]/50 cursor-pointer transition-all duration-200"
             >
               {/* Artwork Container */}
-              <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#18181B] shadow-[0_8px_24px_rgba(0,0,0,0.45)] border border-white/[0.06]">
+              <div className="relative aspect-square w-full rounded-md overflow-hidden bg-[#101010] shadow-md">
                 <img
                   src={track.artworkUrl || '/favicon.svg'}
                   alt={track.title}
                   className="w-full h-full object-cover"
                 />
 
-                {/* Subtle dark vignette on hover */}
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
-
-                {/* Apple Music Frosted Circle Play Button (bottom-left) */}
+                {/* Circular White Play Button with Black Triangle icon (as shown in user's image) */}
                 <div
-                  className={`absolute left-2.5 bottom-2.5 transition-all duration-200 transform ${
+                  className={`absolute left-3 bottom-3 transition-all duration-200 transform ${
                     isCurrent && isPlaying
                       ? 'opacity-100 translate-y-0 scale-100'
-                      : 'opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0'
+                      : 'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0'
                   }`}
                 >
                   <button
@@ -108,27 +105,23 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
                         playTrack(track, tracks);
                       }
                     }}
-                    className={`w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all ${
-                      isCurrent && isPlaying
-                        ? 'bg-[#FA243C] text-white'
-                        : 'bg-black/55 hover:bg-[#FA243C] text-white'
-                    }`}
+                    className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform"
                   >
                     {isCurrent && isPlaying ? (
-                      <Pause className="w-3.5 h-3.5 fill-white" />
+                      <Pause className="w-4 h-4 fill-black" />
                     ) : (
-                      <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                      <Play className="w-4 h-4 fill-black ml-0.5" />
                     )}
                   </button>
                 </div>
               </div>
 
-              {/* Title & Artist - Apple Music clean typography */}
-              <div className="mt-2 px-0.5">
+              {/* Title & Artist - Tight, clean typography matching Freefy */}
+              <div className="mt-2.5">
                 <div
-                  className={`text-[13px] font-medium truncate ${
-                    isCurrent ? 'text-[#FA243C]' : 'text-[#F5F5F7]'
-                  }`}
+                  className={`text-sm font-semibold truncate ${
+                    isCurrent ? 'text-[#99FFE4]' : 'text-[#F4F4F5]'
+                  } hover:underline`}
                 >
                   {track.title}
                 </div>
@@ -140,7 +133,7 @@ export const Shelf: React.FC<ShelfProps> = ({ shelf, onSelectArtist, onShowAll }
                       onSelectArtist(primary);
                     }
                   }}
-                  className="text-xs text-[#8E8E93] hover:underline hover:text-[#F5F5F7] truncate mt-0.5"
+                  className="text-xs text-[#8F8F99] hover:underline hover:text-[#F4F4F5] truncate mt-1"
                 >
                   {track.artist}
                 </div>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" fill="none">
+  <mask id="clox-wave-wordmark">
+    <rect width="320" height="120" fill="white" />
+    <path d="M10 82 Q55 68 95 76 T185 72 T275 78 L315 74 L315 100 L10 100 Z" fill="black" />
+  </mask>
+  <text
+    x="160"
+    y="78"
+    text-anchor="middle"
+    fill="#F4F4F5"
+    font-family="'Plus Jakarta Sans', Inter, Arial, sans-serif"
+    font-weight="900"
+    font-size="74"
+    letter-spacing="-4"
+    mask="url(#clox-wave-wordmark)"
+  >CLOX</text>
+  <circle cx="72" cy="30" r="9.5" fill="#0033FF" />
+  <text
+    x="160"
+    y="108"
+    text-anchor="middle"
+    fill="#8F8F99"
+    font-family="'Plus Jakarta Sans', Inter, Arial, sans-serif"
+    font-weight="600"
+    font-size="13"
+    letter-spacing="2.5"
+  >NO ADS JUST MUSIC</text>
+</svg>

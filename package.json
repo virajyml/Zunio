@@ -1,9 +1,9 @@
 {
-  "name": "zunio",
+  "name": "clox",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Zunio - High-performance, zero-ad editorial music streaming platform",
+  "description": "Clox — No Ads Just Music. High-performance, zero-ad music streaming platform",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

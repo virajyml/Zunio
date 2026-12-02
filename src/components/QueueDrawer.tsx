@@ -120,7 +120,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
             <button
               onClick={clearQueue}
               title="Clear Queue"
-              className="p-1.5 rounded-lg text-[#8F8F99] hover:text-rose-400 hover:bg-[#101010] transition-colors"
+              className="p-1.5 rounded-lg text-[#8F8F99] hover:text-white hover:bg-[#18181C] transition-colors"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -204,7 +204,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                     )}
                     <button
                       onClick={() => removeFromQueue(idx)}
-                      className="p-1 text-[#8F8F99] hover:text-rose-400"
+                      className="p-1 text-[#8F8F99] hover:text-white"
                       title="Remove"
                     >
                       <X className="w-3.5 h-3.5" />
