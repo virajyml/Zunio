@@ -13,13 +13,13 @@ import {
   Heart,
   Mic2,
   AlignLeft,
-  Sparkles,
   ListMusic,
   ListPlus,
   Plus,
   Check,
   X,
 } from 'lucide-react';
+import { WorkflowIcon, type WorkflowIconHandle } from '@/components/WorkflowIcon';
 import { useAudioEngine } from '@/context/AudioEngineContext';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/Toast';
@@ -89,6 +89,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const [newPlName, setNewPlName] = useState('');
   const activeLineRef = useRef<HTMLParagraphElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const workflowIconRef = useRef<WorkflowIconHandle | null>(null);
 
   const isLiked = currentTrack ? likedSongIds.has(currentTrack.id) : false;
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -292,13 +293,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           </button>
           <button
             onClick={() => setViewMode('kinetic')}
-            className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+            onMouseEnter={() => workflowIconRef.current?.startAnimation()}
+            onMouseLeave={() => workflowIconRef.current?.stopAnimation()}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
               viewMode === 'kinetic'
                 ? 'bg-white text-black'
                 : 'text-white/75 hover:text-white'
             }`}
           >
-            <Sparkles className="w-3 h-3" />
+            <WorkflowIcon ref={workflowIconRef} size={14} />
             <span>Kinetic</span>
           </button>
           <button
